@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.svg text
+*.cmd text eol=crlf
+demo.html linguist-generated=true

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Order Casebook</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="locale.js"></script>
+  <script defer src="replay.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="mark">
+      <svg viewBox="0 0 42 46" aria-hidden="true">
+        <path d="M4 13 24 3h13v30L17 43H4Z" fill="#ed6041"/>
+        <path d="M4 13h13v30L4 36Z" fill="#ffb28c"/>
+        <path d="M17 13 37 3M17 24l12-6" fill="none" stroke="#fff9ed" stroke-width="2.8"/>
+      </svg>
+      <span>Order Casebook</span>
+    </div>
+    <div class="mode"><span id="mode"></span><span class="divider">/</span><span data-i="synthetic"></span></div>
+    <div class="actions">
+      <div class="switch" aria-label="Language">
+        <button type="button" lang="en" id="en">EN</button>
+        <button type="button" lang="pl" id="pl">PL</button>
+      </div>
+      <button type="button" id="download" class="quiet" disabled>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10 M6 8l4 4 4-4 M3 12v5h14v-5"/></svg>
+        <span data-i="report"></span>
+      </button>
+    </div>
+  </header>
+  <main>
+    <noscript>Enable JavaScript to use Order Casebook.</noscript>
+    <div id="banner" role="status" aria-live="polite"></div>
+    <section class="intro">
+      <div><p class="eyebrow" data-i="space"></p><h1 data-i="headline"></h1></div>
+      <div class="counts" id="counts"></div>
+    </section>
+    <div class="desk">
+      <aside class="queue">
+        <div class="queuetop">
+          <h2 data-i="inbox"></h2>
+          <button type="button" class="textlink" id="refresh" data-i="refresh"></button>
+        </div>
+        <label class="search">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="m12 12 6 6"/></svg>
+          <input type="search" id="search" autocomplete="off" maxlength="60">
+        </label>
+        <p id="subset"></p>
+        <div id="cases"></div>
+      </aside>
+      <article id="workspace" tabindex="-1" aria-live="polite"></article>
+    </div>
+  </main>
+  <footer>
+    <span data-i="footer"></span>
+    <span>Vladyslav Turchynovych &nbsp; / &nbsp; v0.1.0</span>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Order Casebook</title>
+  <style>
+*{box-sizing:border-box}
+:root{
+ --ink:#142e38;--text:#344c56;--weak:#546b73;--line:#dce1df;--paper:#f4f4ef;
+ --sand:#fff0d9;--orange:#b04017;--brand:#ef6445;--green:#00675c;--pale:#e7f4ed;
+ --blue:#195b92;--ice:#e7f0fa;
+ font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+ font-variant-numeric:tabular-nums;color:var(--ink);background:var(--paper)
+}
+body,h1,h2,h3,p,ol,li,blockquote{margin:0}
+body{min-width:300px}
+button,input,select{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}
+button{border:0;background:transparent;padding:0;transition:background .15s,box-shadow .15s,color .15s}
+button:disabled,select:disabled{opacity:.55;cursor:progress}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #3475ce;outline-offset:3px}
+svg{display:block;flex-shrink:0}
+.mast,.mark,.mode,.actions,.switch,.intro,.counts,.count,.quiet,.linehead,.queuetop,.rowtop,.search,.orderLine,.reviewItem,.guide,.buttons,.testbar,footer{display:flex;align-items:center}
+.mast{padding:18px max(4.5vw,calc((100vw - 1390px)/2));background:#fff;gap:26px;border-bottom:1px solid var(--line);min-height:77px}
+.mark{font-weight:680;letter-spacing:-.7px;font-size:22px;gap:10px}
+.mark svg{width:37px;height:40px}
+.mode{border-left:1px solid var(--line);padding-left:24px;min-height:24px;gap:10px;font-size:13px;color:var(--weak)}
+#mode{color:var(--green);font-weight:600}
+.divider{color:#99a8a6}
+.actions{margin-left:auto;gap:15px}
+.switch{border:1px solid var(--line);border-radius:8px;overflow:hidden;padding:3px}
+.switch button{padding:5px 10px;font-size:12px;font-weight:650;border-radius:5px}
+.switch button:focus-visible{outline-offset:-3px}
+.switch button[aria-pressed=true]{color:white;background:var(--ink)}
+.switch button[aria-pressed=false]:hover{background:var(--paper)}
+.quiet,.primary,.nextScan{border:1px solid #c9d3d4;padding:10px 15px;justify-content:center;gap:8px;font-size:14px;font-weight:600;line-height:1.28;border-radius:9px;min-height:41px}
+.quiet:hover,.nextScan:hover{background:#eef1ef}
+.quiet svg,.search svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px}
+main,footer{width:min(1390px,91vw);margin-inline:auto}
+.intro{justify-content:space-between;align-items:end;gap:22px;flex-wrap:wrap;margin:38px 0 25px}
+.eyebrow{font-size:11.5px;line-height:1.6;letter-spacing:1.55px;font-weight:700;color:var(--green);text-transform:uppercase;white-space:pre-wrap}
+h1{font:normal clamp(31px,2.85vw,48px)/1.15 Georgia,serif;letter-spacing:-1.4px;margin-top:8px}
+.counts{flex-wrap:wrap;gap:8px}
+.hold{--status:var(--orange);--tint:var(--sand)}
+.review{--status:var(--blue);--tint:var(--ice)}
+.closed{--status:var(--green);--tint:var(--pale)}
+.all{--status:#677e85;--tint:var(--paper)}
+.count{gap:7px;min-height:42px;padding:8px 13px;border:1px solid #d5dad6;background:white;color:var(--text);border-radius:24px;font-size:13px}
+.count:hover{border-color:var(--status)}
+.count[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.count[aria-pressed=true] .indicator{background:var(--tint)}
+.count b{font-size:15px;font-weight:660}
+.indicator{display:inline-block;width:7px;height:7px;background:var(--status);border-radius:50%}
+.all .indicator{display:none}
+.desk{display:grid;grid-template-columns:clamp(280px,23vw,337px) minmax(0,1fr);align-items:start;gap:22px}
+.queue,#workspace{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 12px -10px #0f33291f;min-width:0}
+.queue{padding:22px 14px 14px}
+.queuetop,.rowtop,.linehead,footer{justify-content:space-between;gap:12px}
+h2{font-size:21px;letter-spacing:-.6px;font-weight:640}
+h3{font-size:17px;font-weight:650;letter-spacing:-.3px;line-height:1.37}
+.queuetop{padding:0 7px 16px}
+.textlink{font-size:13px;font-weight:650;color:var(--green)}
+.textlink:hover{text-decoration:underline}
+.search{gap:9px;margin:0 5px 10px;border:1px solid #cdd8d8;border-radius:9px;padding:10px;color:var(--weak)}
+.search input{width:100%;border:0;min-width:0;font-size:14px;line-height:1.5;padding:0;background:none}
+.search:focus-within{box-shadow:0 0 0 2px var(--blue)}
+.search input:focus{outline:none}
+.search input::placeholder{color:#667880}
+#subset,.sub,.itemInfo,.source,.guide{font-size:12.5px;color:var(--weak)}
+#subset{padding:0 7px;margin:12px 0 5px}
+#cases{max-height:min(598px,62vh);overflow-y:auto;scrollbar-width:thin;padding:4px}
+.row{width:100%;display:block;padding:14px 13px;text-align:left;border-bottom:1px solid #e5e9e7}
+.row[aria-pressed=true]{background:#e8f1ef;border-radius:9px;border-bottom-color:transparent;box-shadow:inset 4px 0 var(--green)}
+.row[aria-pressed=false]:hover{background:#f6f7f4}
+.rowtop{margin-bottom:5px;font-size:14px}
+.short{color:var(--status);font-weight:620;font-size:12px;line-height:1.2}
+.shortTitle{font-size:15px;line-height:1.35;font-weight:600;margin-bottom:3px}
+.mono{font:500 13px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.1px}
+#workspace{overflow:hidden;scroll-margin-top:12px}
+.summary{padding:27px 32px 22px;background:#fff;border-bottom:1px solid var(--line);position:relative}
+.orderLine{flex-wrap:wrap;gap:12px}
+.orderLine .mono{font-size:16px;font-weight:600}
+.orderLine .sub{margin-left:auto}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;background:var(--tint);color:var(--status);font-size:13px;font-weight:650;border-radius:20px}
+.pill:before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%}
+.summary h2{margin:13px 0 6px;font:normal 32px/1.18 Georgia,serif;letter-spacing:-.9px}
+.product{font-size:14px;color:var(--weak);white-space:pre-wrap}
+.split{display:grid;grid-template-columns:44% minmax(0,1fr)}
+.timeline,.decisionSide{padding:26px 30px 22px;min-width:0;overflow-wrap:anywhere}
+.timeline{border-right:1px solid var(--line)}
+.linehead{margin-bottom:18px;align-items:baseline}
+.linehead .sub{flex-shrink:0}
+.journey{padding:0;list-style:none}
+.journey li{position:relative;display:grid;grid-template-columns:46px 14px minmax(0,1fr);gap:10px;align-items:start;padding-bottom:19px}
+.journey.seconds li{grid-template-columns:68px 14px minmax(0,1fr)}
+.journey.seconds li:not(:last-child):before{left:82px}
+.journey li:not(:last-child):before{content:"";position:absolute;background:#c5d0cf;width:1px;left:60px;top:14px;bottom:-13px}
+.journey time{color:var(--weak);align-self:start;padding-top:1px}
+.point{z-index:1;display:inline-block;position:relative;height:9px;width:9px;border-radius:100%;background:#a7b9ba;box-shadow:0 0 0 4px white;align-self:start;margin-top:6px}
+.tagged .point,.guide .point{background:var(--green);box-shadow:0 0 0 4px var(--pale)}
+.ev{display:grid;gap:2px;line-height:1.4}
+.ev strong{font-size:14.5px;font-weight:570}
+.tagged .ev strong{color:var(--green);font-weight:670}
+.source{font-size:12px;letter-spacing:.1px}
+.guide{gap:11px;border-top:1px dashed var(--line);padding:14px 0 0 5px}
+.guide .point{margin-top:5px}
+.body,.next p,blockquote{font-size:15px;color:var(--text);line-height:1.53}
+.next{padding:16px 18px;background:#f1f5f2;border-radius:12px;margin:18px 0}
+.next strong{display:block;font-size:14px;color:var(--green);margin-bottom:5px}
+blockquote{border-left:3px solid #7192ab;padding-left:13px;margin:10px 0 14px}
+.buttons{flex-wrap:wrap;gap:9px;margin:13px 0 7px}
+.primary{color:#fff;background:var(--ink);border-color:var(--ink)}
+.primary:hover{background:#245060}
+.nextScan{color:var(--green);border-color:#a7c7bf}
+.recorded{color:var(--green);font-size:14px;font-weight:640;padding:9px 5px}
+.lab{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.lab summary{font-weight:600;font-size:14px}
+.lab .sub{margin:13px 0 5px}
+.testbar{gap:9px;flex-wrap:wrap}
+select{max-width:100%;min-width:0;border:1px solid #bdc9c8;border-radius:9px;min-height:41px;padding:7px 10px;background:white;font-size:14px}
+.verdict:not(:empty){font-weight:600;font-size:14px;margin-top:10px}
+.reviewlog{padding:17px 30px;background:#f9faf8;border-top:1px solid var(--line);display:flex;gap:10px 18px;align-items:baseline;flex-wrap:wrap}
+.reviewItem{gap:6px 14px;flex-wrap:wrap;color:var(--text);font-size:13px}
+.reviewlog h3{font-size:14px}
+.reviewItem time{color:var(--weak)}
+.empty{padding:55px 25px;text-align:center}
+.empty button{margin-top:18px}
+#banner:not(:empty){padding:11px 16px;color:#0f534e;background:#dceddf;border:1px solid #afcec6;border-radius:10px;font-size:14px;margin:14px 0 -12px}
+[tabindex="-1"]:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+footer{padding:20px 2px 32px;font-size:12px;color:var(--weak);flex-wrap:wrap}
+@media(min-width:1500px){.intro{margin-top:46px}.timeline,.decisionSide{padding:30px 34px}.journey li{padding-bottom:23px}}
+@media(max-width:1180px){
+  .timeline,.decisionSide,.summary{padding:22px}.desk{gap:14px}
+  .split{grid-template-columns:46% minmax(0,1fr)}.count{padding-inline:10px}
+  .intro{margin-top:25px;gap:15px}.linehead{flex-wrap:wrap;gap:4px 10px}
+  .reviewlog{padding-inline:22px}
+}
+@media(max-width:998px){
+  .mast{gap:16px;padding:13px 4vw}main,footer{width:92vw}
+  .mode{display:none}
+  .split{display:flex;flex-direction:column}.timeline{border-right:none;border-top:1px solid var(--line);order:2}
+  .decisionSide{order:1}.desk{grid-template-columns:clamp(256px,32vw,320px) minmax(0,1fr)}
+  .ev strong{font-size:15px}.intro{margin-bottom:18px}.summary h2{font-size:27px}
+}
+@media(max-width:760px){
+  .mast{padding:13px 5vw;flex-wrap:wrap;min-height:auto;gap:10px}
+  .mark{font-size:19px;gap:6px}.mark svg{width:28px;height:32px}
+  .mode{display:flex;order:3;flex:0 0 100%;border:0;padding:0;font-size:12px;min-height:14px}
+  .intro{margin-top:23px;gap:16px}.actions{gap:7px}.actions .switch button{padding:6px 8px}
+  #download span{display:none}#download{min-height:36px;padding:8px}
+  .desk{grid-template-columns:minmax(0,1fr)}.queue{padding:14px 12px 9px}
+  .queuetop{padding-bottom:10px}.queuetop h2{font-size:18px}
+  .search{margin:0 4px;padding-block:7px}.search input{font-size:16px}
+  .counts{gap:7px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+  .count{flex-direction:column-reverse;gap:1px;padding:6px 1px;border-radius:12px;justify-content:center;font-size:12px}
+  .count b{font-size:19px;line-height:1.1}.indicator{display:none}
+  #subset{margin:8px 0 1px}#cases{display:flex;overflow-x:auto;gap:8px;scroll-snap-type:x proximity}
+  .row{width:auto;min-width:min(232px,89%);flex:0 0 min(232px,89%);border:1px solid var(--line);border-radius:9px;scroll-snap-align:start}
+  .rowtop{margin-bottom:4px}
+  .shortTitle{font-size:14px}.timeline,.decisionSide,.summary,.reviewlog{padding:18px 20px}
+  .summary h2{font-size:26px}.eyebrow{font-size:10px}.product{font-size:13px}.lab summary{padding:4px 0}
+  .orderLine .mono{font-size:14px}.orderLine{gap:8px}
+  .actions .quiet svg{width:17px}.buttons button{flex-grow:1}.body,blockquote,.next p{font-size:15px}
+}
+@media(max-width:390px){.mast{padding-inline:4vw}.mark{font-size:17px} .switch button{font-size:11px}.count{font-size:11px}.timeline,.decisionSide,.summary,.reviewlog{padding:16px}.row{padding:11px}.actions{gap:5px}.actions .switch button{padding:5px 6px}.summary h2{font-size:24px}.product{font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+  <header class="mast">
+    <div class="mark">
+      <svg viewBox="0 0 42 46" aria-hidden="true">
+        <path d="M4 13 24 3h13v30L17 43H4Z" fill="#ed6041"/>
+        <path d="M4 13h13v30L4 36Z" fill="#ffb28c"/>
+        <path d="M17 13 37 3M17 24l12-6" fill="none" stroke="#fff9ed" stroke-width="2.8"/>
+      </svg>
+      <span>Order Casebook</span>
+    </div>
+    <div class="mode"><span id="mode"></span><span class="divider">/</span><span data-i="synthetic"></span></div>
+    <div class="actions">
+      <div class="switch" aria-label="Language">
+        <button type="button" lang="en" id="en">EN</button>
+        <button type="button" lang="pl" id="pl">PL</button>
+      </div>
+      <button type="button" id="download" class="quiet" disabled>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10 M6 8l4 4 4-4 M3 12v5h14v-5"/></svg>
+        <span data-i="report"></span>
+      </button>
+    </div>
+  </header>
+  <main>
+    <noscript>Enable JavaScript to use Order Casebook.</noscript>
+    <div id="banner" role="status" aria-live="polite"></div>
+    <section class="intro">
+      <div><p class="eyebrow" data-i="space"></p><h1 data-i="headline"></h1></div>
+      <div class="counts" id="counts"></div>
+    </section>
+    <div class="desk">
+      <aside class="queue">
+        <div class="queuetop">
+          <h2 data-i="inbox"></h2>
+          <button type="button" class="textlink" id="refresh" data-i="refresh"></button>
+        </div>
+        <label class="search">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="m12 12 6 6"/></svg>
+          <input type="search" id="search" autocomplete="off" maxlength="60">
+        </label>
+        <p id="subset"></p>
+        <div id="cases"></div>
+      </aside>
+      <article id="workspace" tabindex="-1" aria-live="polite"></article>
+    </div>
+  </main>
+  <footer>
+    <span data-i="footer"></span>
+    <span>Vladyslav Turchynovych &nbsp; / &nbsp; v0.1.0</span>
+  </footer>
+<script>
+"use strict";
+const words = {
+  en: {
+    synthetic:"Fictional orders", live:"Local database", offline:"Offline demo",
+    space:"Dispatch desk   /   17 June 2026", headline:"What can we tell the customer?",
+    inbox:"Orders", refresh:"Refresh", reset:"Start over", report:"Export CSV", search:"Order, parcel or SKU",
+    filter:"Filter by decision", all:"All", hold:"On hold", review:"To review", closed:"Closed",
+    shown:"shown", none:"No orders match. Clear the search or choose a different view.", clear:"Clear filters",
+    store:"Store", warehouse:"Warehouse", carrier:"Carrier", support:"Support", operations:"Operations",
+    units:"units", timeline:"Event history", basis:"Evidence", next:"Next step", response:"Reply for review",
+    policy:"Policy", revision:"Revision", references:"Source records", reviewlog:"Review history",
+    reviewed:"Reviewed", escalated:"Escalated", prior:"Earlier decision", current:"Current", actions:"Local actions",
+    local:"This records a decision here only. Nothing is sent.", saved:"Review recorded.", changed:"New evidence received. Check the revised decision.",
+    advance:"Add a simulated event", check:"Mark reviewed", escalate:"Flag for follow-up", whatif:"Try the next event",
+    idle:"No reply suggested", noDraft:"The evidence does not support a customer reply.", complete:"No open action.",
+    collision:"The case changed. The latest evidence is now shown. Review it before continuing.",
+    failure:"Unable to confirm the change. Refresh the case before trying again.", loaded:"Case list refreshed.",
+    fallback:"Cannot read the cases. Start the local server or open the packaged offline demo.",
+    footer:"Synthetic records only. No emails, payments or store updates.",
+    sample:"Test a proposed claim", try:"Check claim", supports:"Evidence agrees. The template can go to a reviewer.",
+    reject:"Blocked. The evidence does not support this claim.", selected:"Current evidence", ask:"What did the carrier confirm?",
+    collectionClaim:"Parcel collected", transitClaim:"Parcel in transit", deliveryClaim:"Delivery scan recorded",
+    noHistory:"No review recorded.", focus:"Decision", simulated:"Sample input", system:"Source", input:"Claim", found:"Result",
+    notebook:"Moss notebook", pen:"Ink pen", tape:"Paper tape", calendar:"Desk calendar", folder:"Archive folder",
+    order_opened:"Order placed", marked_shipped:"Marked as shipped", packed:"Packed", released:"Released by warehouse",
+    label_created:"Label created", collected:"Collection scan", in_transit:"In transit", delivered:"Delivery scan",
+    exception:"Delivery exception", where_is_it:"Customer asks for an update", voided:"Order cancelled",
+    receipt_disputed:"Customer reports non-receipt", receipt_confirmed:"Customer confirms receipt",
+    reason:{
+      unconfirmed:["No collection scan","The order is marked as shipped or released. There is no carrier scan proving collection.","Ask the warehouse for the handover record. Check the original tracking number before replying."],
+      label_only:["Label only","A tracking number exists. A label can be printed before the parcel leaves the building.","Check the packing station and the next carrier pickup."],
+      packing:["Awaiting handover","No carrier event is on file.","Confirm the parcel and its label at the packing station."],
+      collection:["Collection confirmed","The first physical carrier scan is on file. The arrival time is still unknown.","Review the draft. Keep the delivery date open."],
+      transit:["Parcel in transit","The latest scan records movement through the carrier network.","Review the latest tracking update. Avoid promising an arrival date."],
+      delivery_scan:["Delivery scan recorded","The carrier recorded a delivery. The customer has not confirmed receipt.","Ask the customer to confirm receipt before closing this case."],
+      dispute:["Delivery disputed","The customer reports that the parcel did not arrive. A scan alone cannot close the case.","Check the delivery record and request proof from the carrier."],
+      resolved:["Receipt confirmed","The customer confirmed receipt after the carrier recorded delivery.","Keep both records with the closed case."],
+      void:["Cancelled before dispatch","The store cancelled the order before any physical handover appeared.","Keep the cancellation record and check for late carrier events."],
+      void_with_activity:["Cancellation conflict","A cancellation and delivery activity appear on the same parcel.","Check the cancellation against the handover and intercept records."],
+      simultaneous:["Scans disagree","Two different physical carrier events have the same timestamp.","Ask the carrier which scan is valid. Arrival order cannot break the tie."],
+      exception:["Carrier exception","The latest carrier event needs investigation.","Check the carrier report before suggesting a replacement or a new date."],
+      regression:["Scans out of sequence","The collection time is later than the transit scan.","Confirm the parcel identity and scan times with the carrier."],
+      reversal:["Scan after delivery","A physical carrier event appears after the delivery scan.","Check whether the tracking number or event time is incorrect."],
+      receipt_mismatch:["Receipt needs review","The receipt, scan and enquiry do not give a clear sequence.","Compare the customer’s latest message with the carrier record."],
+      chronology:["Order history incomplete","The opening record is missing, repeated or later than another event.","Check the import timestamps and original order record."]
+    }
+  },
+  pl: {
+    synthetic:"Dane fikcyjne", live:"Lokalna baza", offline:"Demo offline",
+    space:"Obsługa wysyłek   /   17 czerwca 2026", headline:"Co możemy przekazać klientowi?",
+    inbox:"Zamówienia", refresh:"Odśwież", reset:"Od początku", report:"Pobierz CSV", search:"Zamówienie, paczka lub SKU",
+    filter:"Filtruj według decyzji", all:"Wszystkie", hold:"Wstrzymane", review:"Do oceny", closed:"Zamknięte",
+    shown:"na liście", none:"Brak wyników. Wyczyść wyszukiwanie lub zmień widok.", clear:"Wyczyść filtry",
+    store:"Sklep", warehouse:"Magazyn", carrier:"Przewoźnik", support:"Obsługa klienta", operations:"Operacje",
+    units:"szt.", timeline:"Historia zdarzeń", basis:"Podstawa decyzji", next:"Następny krok", response:"Odpowiedź do sprawdzenia",
+    policy:"Reguły", revision:"Wersja", references:"Źródła", reviewlog:"Historia decyzji",
+    reviewed:"Sprawdzono", escalated:"Do wyjaśnienia", prior:"Wcześniejsza decyzja", current:"Aktualna", actions:"Działania lokalne",
+    local:"Decyzja zostanie zapisana tylko tutaj. System niczego nie wysyła.", saved:"Decyzja zapisana.", changed:"Dodano zdarzenie. Sprawdź aktualną decyzję.",
+    advance:"Dodaj zdarzenie testowe", check:"Oznacz jako sprawdzone", escalate:"Oznacz do wyjaśnienia", whatif:"Wypróbuj kolejne zdarzenie",
+    idle:"Brak propozycji odpowiedzi", noDraft:"Dane nie wystarczają do przygotowania odpowiedzi.", complete:"Sprawa zakończona.",
+    collision:"Sprawa uległa zmianie. Sprawdź najnowsze dane przed kolejną decyzją.",
+    failure:"Nie udało się potwierdzić zmiany. Odśwież dane przed ponowną próbą.", loaded:"Odświeżono listę.",
+    fallback:"Nie można wczytać danych. Uruchom serwer lokalny lub otwórz wersję offline.",
+    footer:"Dane fikcyjne. Bez wysyłania wiadomości, płatności i zmian w sklepie.",
+    sample:"Sprawdź proponowany komunikat", try:"Sprawdź", supports:"Dane są zgodne. Można ocenić treść odpowiedzi.",
+    reject:"Blokada. Dane nie potwierdzają tego komunikatu.", selected:"Bieżące dane", ask:"Co potwierdził przewoźnik?",
+    collectionClaim:"Odebrano przesyłkę", transitClaim:"Przesyłka w drodze", deliveryClaim:"Odnotowano doręczenie",
+    noHistory:"Brak decyzji.", focus:"Decyzja", simulated:"Przykład", system:"Źródło", input:"Komunikat", found:"Wynik",
+    notebook:"Zielony notes", pen:"Pióro", tape:"Taśma papierowa", calendar:"Kalendarz biurkowy", folder:"Teczka na dokumenty",
+    order_opened:"Złożono zamówienie", marked_shipped:"Oznaczono jako wysłane", packed:"Spakowano", released:"Wydano z magazynu",
+    label_created:"Utworzono etykietę", collected:"Skan odbioru", in_transit:"W drodze", delivered:"Skan doręczenia",
+    exception:"Problem z doręczeniem", where_is_it:"Klient pyta o status", voided:"Anulowano zamówienie",
+    receipt_disputed:"Klient zgłasza brak przesyłki", receipt_confirmed:"Klient potwierdza odbiór",
+    reason:{
+      unconfirmed:["Brak skanu odbioru","Sklep lub magazyn oznaczył wysyłkę. Brakuje skanu potwierdzającego odbiór przez przewoźnika.","Poproś magazyn o protokół wydania. Przed odpowiedzią sprawdź pierwotny numer przesyłki."],
+      label_only:["Tylko etykieta","Numer przesyłki już istnieje. Etykieta mogła powstać przed wydaniem paczki.","Sprawdź pakowanie i termin najbliższego odbioru paczek."],
+      packing:["Oczekuje na wydanie","Brak zdarzenia od przewoźnika.","Sprawdź paczkę i etykietę na stanowisku pakowania."],
+      collection:["Odbiór potwierdzony","Przewoźnik zeskanował paczkę przy odbiorze. Brakuje daty doręczenia.","Sprawdź odpowiedź. Nie obiecuj daty dostawy."],
+      transit:["Przesyłka w drodze","Ostatni skan potwierdza ruch paczki w sieci przewoźnika.","Sprawdź status przesyłki. Nie obiecuj daty dostawy."],
+      delivery_scan:["Skan doręczenia","Przewoźnik odnotował doręczenie. Brakuje potwierdzenia od klienta.","Przed zamknięciem sprawy poproś klienta o potwierdzenie odbioru."],
+      dispute:["Spór o doręczenie","Klient zgłasza brak paczki. Sam skan nie wystarcza do zamknięcia sprawy.","Sprawdź dokumenty i poproś przewoźnika o potwierdzenie doręczenia."],
+      resolved:["Odbiór potwierdzony przez klienta","Po skanie doręczenia klient potwierdził odbiór paczki.","Zachowaj oba potwierdzenia w aktach sprawy."],
+      void:["Anulowano przed wysyłką","Sklep anulował zamówienie przed fizycznym przekazaniem paczki.","Zachowaj anulowanie i sprawdź spóźnione skany."],
+      void_with_activity:["Wysyłka po anulowaniu","Dla tej samej przesyłki są wpisy o anulowaniu i realizacji.","Porównaj anulowanie z wydaniem i próbą zatrzymania przesyłki."],
+      simultaneous:["Sprzeczne skany","Dwa różne zdarzenia mają ten sam czas.","Sprawdź z przewoźnikiem kolejność skanów. Nie opieraj się na kolejności importu."],
+      exception:["Błąd przewoźnika","Ostatnie zdarzenie wymaga wyjaśnienia.","Sprawdź raport przewoźnika przed propozycją wymiany lub podaniem nowego terminu."],
+      regression:["Niespójna kolejność skanów","Odbiór paczki ma późniejszą datę niż skan w drodze.","Potwierdź numer przesyłki i godziny skanów u przewoźnika."],
+      reversal:["Skan po doręczeniu","Po skanie doręczenia pojawiło się kolejne zdarzenie przewoźnika.","Sprawdź numer przesyłki i czas zdarzenia."],
+      receipt_mismatch:["Odbiór do wyjaśnienia","Potwierdzenie odbioru, skan i zapytanie nie tworzą spójnej historii.","Porównaj ostatnią wiadomość klienta ze statusem przesyłki."],
+      chronology:["Niepełna historia","Wpis o utworzeniu zamówienia jest błędny, powtórzony lub go brakuje.","Sprawdź czas importu i źródłowy zapis zamówienia."]
+    }
+  }
+};
+</script>
+<script>
+"use strict";
+// The optional single-file viewer replays snapshots generated by Python.
+// Normal server mode has no embedded cases and talks only to the same origin.
+const tape = {"BK-4101":[{"allowed":[],"current":null,"decision":"hold","draft":null,"events":[{"at":"2026-06-17T07:00:00Z","event_id":"E-4101-00","kind":"order_opened","order":"BK-4101","parcel":"PK-731","source":"store"},{"at":"2026-06-17T07:08:00Z","event_id":"E-4101-01","kind":"packed","order":"BK-4101","parcel":"PK-731","source":"warehouse"},{"at":"2026-06-17T07:17:00Z","event_id":"E-4101-02","kind":"label_created","order":"BK-4101","parcel":"PK-731","source":"carrier"},{"at":"2026-06-17T07:18:00Z","event_id":"E-4101-03","kind":"marked_shipped","order":"BK-4101","parcel":"PK-731","source":"store"},{"at":"2026-06-17T08:14:00Z","event_id":"E-4101-04","kind":"where_is_it","order":"BK-4101","parcel":"PK-731","source":"support"}],"evidence":["store/E-4101-03","carrier/E-4101-02"],"item":"notebook","next":"collected","order_id":"BK-4101","owner":"warehouse","parcel":"PK-731","policy":"dispatch-1","qty":2,"reason":"unconfirmed","reviews":[],"revision":5,"sku":"A5-MOSS"},{"allowed":["collected"],"current":null,"decision":"review","draft":["The carrier has confirmed collection of your parcel. I don\u2019t yet have a confirmed delivery time.","Przewo\u017anik potwierdzi\u0142 odbi\u00f3r przesy\u0142ki. Nie mam jeszcze potwierdzonej daty dor\u0119czenia."],"events":[{"at":"2026-06-17T07:00:00Z","event_id":"E-4101-00","kind":"order_opened","order":"BK-4101","parcel":"PK-731","source":"store"},{"at":"2026-06-17T07:08:00Z","event_id":"E-4101-01","kind":"packed","order":"BK-4101","parcel":"PK-731","source":"warehouse"},{"at":"2026-06-17T07:17:00Z","event_id":"E-4101-02","kind":"label_created","order":"BK-4101","parcel":"PK-731","source":"carrier"},{"at":"2026-06-17T07:18:00Z","event_id":"E-4101-03","kind":"marked_shipped","order":"BK-4101","parcel":"PK-731","source":"store"},{"at":"2026-06-17T08:14:00Z","event_id":"E-4101-04","kind":"where_is_it","order":"BK-4101","parcel":"PK-731","source":"support"},{"at":"2026-06-17T08:23:00Z","event_id":"DEMO-BK-4101-5","kind":"collected","order":"BK-4101","parcel":"PK-731","source":"carrier"}],"evidence":["carrier/DEMO-BK-4101-5"],"item":"notebook","next":"in_transit","order_id":"BK-4101","owner":"support","parcel":"PK-731","policy":"dispatch-1","qty":2,"reason":"collection","reviews":[],"revision":6,"sku":"A5-MOSS"},{"allowed":["in_transit"],"current":null,"decision":"review","draft":["The carrier has recorded your parcel in transit. I don\u2019t yet have a confirmed delivery time.","Wed\u0142ug ostatniego skanu przewo\u017anika przesy\u0142ka jest w drodze. Nie mam jeszcze potwierdzonej daty dor\u0119czenia."],"events":[{"at":"2026-06-17T07:00:00Z","event_id":"E-4101-00","kind":"order_opened","order":"BK-4101","parcel":"PK-731","source":"store"},{"at":"2026-06-17T07:08:00Z","event_id":"E-4101-01","kind":"packed","order":"BK-4101","parcel":"PK-731","source":"warehouse"},{"at":"2026-06-17T07:17:00Z","event_id":"E-4101-02","kind":"label_created","order":"BK-4101","parcel":"PK-731","source":"carrier"},{"at":"2026-06-17T07:18:00Z","event_id":"E-4101-03","kind":"marked_shipped","order":"BK-4101","parcel":"PK-731","source":"store"},{"at":"2026-06-17T08:14:00Z","event_id":"E-4101-04","kind":"where_is_it","order":"BK-4101","parcel":"PK-731","source":"support"},{"at":"2026-06-17T08:23:00Z","event_id":"DEMO-BK-4101-5","kind":"collected","order":"BK-4101","parcel":"PK-731","source":"carrier"},{"at":"2026-06-17T08:32:00Z","event_id":"DEMO-BK-4101-6","kind":"in_transit","order":"BK-4101","parcel":"PK-731","source":"carrier"}],"evidence":["carrier/DEMO-BK-4101-6"],"item":"notebook","next":"delivered","order_id":"BK-4101","owner":"support","parcel":"PK-731","policy":"dispatch-1","qty":2,"reason":"transit","reviews":[],"revision":7,"sku":"A5-MOSS"},{"allowed":["delivered"],"current":null,"decision":"review","draft":["The carrier has recorded a delivery scan. Could you confirm whether the parcel reached you?","Przewo\u017anik odnotowa\u0142 dor\u0119czenie. Czy mo\u017cesz potwierdzi\u0107, \u017ce przesy\u0142ka do Ciebie dotar\u0142a?"],"events":[{"at":"2026-06-17T07:00:00Z","event_id":"E-4101-00","kind":"order_opened","order":"BK-4101","parcel":"PK-731","source":"store"},{"at":"2026-06-17T07:08:00Z","event_id":"E-4101-01","kind":"packed","order":"BK-4101","parcel":"PK-731","source":"warehouse"},{"at":"2026-06-17T07:17:00Z","event_id":"E-4101-02","kind":"label_created","order":"BK-4101","parcel":"PK-731","source":"carrier"},{"at":"2026-06-17T07:18:00Z","event_id":"E-4101-03","kind":"marked_shipped","order":"BK-4101","parcel":"PK-731","source":"store"},{"at":"2026-06-17T08:14:00Z","event_id":"E-4101-04","kind":"where_is_it","order":"BK-4101","parcel":"PK-731","source":"support"},{"at":"2026-06-17T08:23:00Z","event_id":"DEMO-BK-4101-5","kind":"collected","order":"BK-4101","parcel":"PK-731","source":"carrier"},{"at":"2026-06-17T08:32:00Z","event_id":"DEMO-BK-4101-6","kind":"in_transit","order":"BK-4101","parcel":"PK-731","source":"carrier"},{"at":"2026-06-17T08:41:00Z","event_id":"DEMO-BK-4101-7","kind":"delivered","order":"BK-4101","parcel":"PK-731","source":"carrier"}],"evidence":["carrier/DEMO-BK-4101-7"],"item":"notebook","next":"receipt_confirmed","order_id":"BK-4101","owner":"support","parcel":"PK-731","policy":"dispatch-1","qty":2,"reason":"delivery_scan","reviews":[],"revision":8,"sku":"A5-MOSS"},{"allowed":[],"current":null,"decision":"closed","draft":null,"events":[{"at":"2026-06-17T07:00:00Z","event_id":"E-4101-00","kind":"order_opened","order":"BK-4101","parcel":"PK-731","source":"store"},{"at":"2026-06-17T07:08:00Z","event_id":"E-4101-01","kind":"packed","order":"BK-4101","parcel":"PK-731","source":"warehouse"},{"at":"2026-06-17T07:17:00Z","event_id":"E-4101-02","kind":"label_created","order":"BK-4101","parcel":"PK-731","source":"carrier"},{"at":"2026-06-17T07:18:00Z","event_id":"E-4101-03","kind":"marked_shipped","order":"BK-4101","parcel":"PK-731","source":"store"},{"at":"2026-06-17T08:14:00Z","event_id":"E-4101-04","kind":"where_is_it","order":"BK-4101","parcel":"PK-731","source":"support"},{"at":"2026-06-17T08:23:00Z","event_id":"DEMO-BK-4101-5","kind":"collected","order":"BK-4101","parcel":"PK-731","source":"carrier"},{"at":"2026-06-17T08:32:00Z","event_id":"DEMO-BK-4101-6","kind":"in_transit","order":"BK-4101","parcel":"PK-731","source":"carrier"},{"at":"2026-06-17T08:41:00Z","event_id":"DEMO-BK-4101-7","kind":"delivered","order":"BK-4101","parcel":"PK-731","source":"carrier"},{"at":"2026-06-17T08:50:00Z","event_id":"DEMO-BK-4101-8","kind":"receipt_confirmed","order":"BK-4101","parcel":"PK-731","source":"support"}],"evidence":["carrier/DEMO-BK-4101-7","support/DEMO-BK-4101-8"],"item":"notebook","next":null,"order_id":"BK-4101","owner":"support","parcel":"PK-731","policy":"dispatch-1","qty":2,"reason":"resolved","reviews":[],"revision":9,"sku":"A5-MOSS"}],"BK-4102":[{"allowed":["collected"],"current":null,"decision":"review","draft":["The carrier has confirmed collection of your parcel. I don\u2019t yet have a confirmed delivery time.","Przewo\u017anik potwierdzi\u0142 odbi\u00f3r przesy\u0142ki. Nie mam jeszcze potwierdzonej daty dor\u0119czenia."],"events":[{"at":"2026-06-17T07:04:00Z","event_id":"E-4102-00","kind":"order_opened","order":"BK-4102","parcel":"PK-732","source":"store"},{"at":"2026-06-17T07:17:00Z","event_id":"E-4102-01","kind":"packed","order":"BK-4102","parcel":"PK-732","source":"warehouse"},{"at":"2026-06-17T07:19:00Z","event_id":"E-4102-02","kind":"label_created","order":"BK-4102","parcel":"PK-732","source":"carrier"},{"at":"2026-06-17T07:36:00Z","event_id":"E-4102-03","kind":"released","order":"BK-4102","parcel":"PK-732","source":"warehouse"},{"at":"2026-06-17T08:05:00Z","event_id":"E-4102-04","kind":"collected","order":"BK-4102","parcel":"PK-732","source":"carrier"},{"at":"2026-06-17T08:13:00Z","event_id":"E-4102-05","kind":"where_is_it","order":"BK-4102","parcel":"PK-732","source":"support"}],"evidence":["carrier/E-4102-04"],"item":"pen","next":"in_transit","order_id":"BK-4102","owner":"support","parcel":"PK-732","policy":"dispatch-1","qty":1,"reason":"collection","reviews":[],"revision":6,"sku":"INK-02"},{"allowed":["in_transit"],"current":null,"decision":"review","draft":["The carrier has recorded your parcel in transit. I don\u2019t yet have a confirmed delivery time.","Wed\u0142ug ostatniego skanu przewo\u017anika przesy\u0142ka jest w drodze. Nie mam jeszcze potwierdzonej daty dor\u0119czenia."],"events":[{"at":"2026-06-17T07:04:00Z","event_id":"E-4102-00","kind":"order_opened","order":"BK-4102","parcel":"PK-732","source":"store"},{"at":"2026-06-17T07:17:00Z","event_id":"E-4102-01","kind":"packed","order":"BK-4102","parcel":"PK-732","source":"warehouse"},{"at":"2026-06-17T07:19:00Z","event_id":"E-4102-02","kind":"label_created","order":"BK-4102","parcel":"PK-732","source":"carrier"},{"at":"2026-06-17T07:36:00Z","event_id":"E-4102-03","kind":"released","order":"BK-4102","parcel":"PK-732","source":"warehouse"},{"at":"2026-06-17T08:05:00Z","event_id":"E-4102-04","kind":"collected","order":"BK-4102","parcel":"PK-732","source":"carrier"},{"at":"2026-06-17T08:13:00Z","event_id":"E-4102-05","kind":"where_is_it","order":"BK-4102","parcel":"PK-732","source":"support"},{"at":"2026-06-17T08:22:00Z","event_id":"DEMO-BK-4102-6","kind":"in_transit","order":"BK-4102","parcel":"PK-732","source":"carrier"}],"evidence":["carrier/DEMO-BK-4102-6"],"item":"pen","next":"delivered","order_id":"BK-4102","owner":"support","parcel":"PK-732","policy":"dispatch-1","qty":1,"reason":"transit","reviews":[],"revision":7,"sku":"INK-02"},{"allowed":["delivered"],"current":null,"decision":"review","draft":["The carrier has recorded a delivery scan. Could you confirm whether the parcel reached you?","Przewo\u017anik odnotowa\u0142 dor\u0119czenie. Czy mo\u017cesz potwierdzi\u0107, \u017ce przesy\u0142ka do Ciebie dotar\u0142a?"],"events":[{"at":"2026-06-17T07:04:00Z","event_id":"E-4102-00","kind":"order_opened","order":"BK-4102","parcel":"PK-732","source":"store"},{"at":"2026-06-17T07:17:00Z","event_id":"E-4102-01","kind":"packed","order":"BK-4102","parcel":"PK-732","source":"warehouse"},{"at":"2026-06-17T07:19:00Z","event_id":"E-4102-02","kind":"label_created","order":"BK-4102","parcel":"PK-732","source":"carrier"},{"at":"2026-06-17T07:36:00Z","event_id":"E-4102-03","kind":"released","order":"BK-4102","parcel":"PK-732","source":"warehouse"},{"at":"2026-06-17T08:05:00Z","event_id":"E-4102-04","kind":"collected","order":"BK-4102","parcel":"PK-732","source":"carrier"},{"at":"2026-06-17T08:13:00Z","event_id":"E-4102-05","kind":"where_is_it","order":"BK-4102","parcel":"PK-732","source":"support"},{"at":"2026-06-17T08:22:00Z","event_id":"DEMO-BK-4102-6","kind":"in_transit","order":"BK-4102","parcel":"PK-732","source":"carrier"},{"at":"2026-06-17T08:31:00Z","event_id":"DEMO-BK-4102-7","kind":"delivered","order":"BK-4102","parcel":"PK-732","source":"carrier"}],"evidence":["carrier/DEMO-BK-4102-7"],"item":"pen","next":"receipt_confirmed","order_id":"BK-4102","owner":"support","parcel":"PK-732","policy":"dispatch-1","qty":1,"reason":"delivery_scan","reviews":[],"revision":8,"sku":"INK-02"},{"allowed":[],"current":null,"decision":"closed","draft":null,"events":[{"at":"2026-06-17T07:04:00Z","event_id":"E-4102-00","kind":"order_opened","order":"BK-4102","parcel":"PK-732","source":"store"},{"at":"2026-06-17T07:17:00Z","event_id":"E-4102-01","kind":"packed","order":"BK-4102","parcel":"PK-732","source":"warehouse"},{"at":"2026-06-17T07:19:00Z","event_id":"E-4102-02","kind":"label_created","order":"BK-4102","parcel":"PK-732","source":"carrier"},{"at":"2026-06-17T07:36:00Z","event_id":"E-4102-03","kind":"released","order":"BK-4102","parcel":"PK-732","source":"warehouse"},{"at":"2026-06-17T08:05:00Z","event_id":"E-4102-04","kind":"collected","order":"BK-4102","parcel":"PK-732","source":"carrier"},{"at":"2026-06-17T08:13:00Z","event_id":"E-4102-05","kind":"where_is_it","order":"BK-4102","parcel":"PK-732","source":"support"},{"at":"2026-06-17T08:22:00Z","event_id":"DEMO-BK-4102-6","kind":"in_transit","order":"BK-4102","parcel":"PK-732","source":"carrier"},{"at":"2026-06-17T08:31:00Z","event_id":"DEMO-BK-4102-7","kind":"delivered","order":"BK-4102","parcel":"PK-732","source":"carrier"},{"at":"2026-06-17T08:40:00Z","event_id":"DEMO-BK-4102-8","kind":"receipt_confirmed","order":"BK-4102","parcel":"PK-732","source":"support"}],"evidence":["carrier/DEMO-BK-4102-7","support/DEMO-BK-4102-8"],"item":"pen","next":null,"order_id":"BK-4102","owner":"support","parcel":"PK-732","policy":"dispatch-1","qty":1,"reason":"resolved","reviews":[],"revision":9,"sku":"INK-02"}],"BK-4103":[{"allowed":[],"current":null,"decision":"hold","draft":null,"events":[{"at":"2026-06-17T07:08:00Z","event_id":"E-4103-00","kind":"order_opened","order":"BK-4103","parcel":"PK-733","source":"store"},{"at":"2026-06-17T07:11:00Z","event_id":"E-4103-01","kind":"label_created","order":"BK-4103","parcel":"PK-733","source":"carrier"},{"at":"2026-06-17T07:16:00Z","event_id":"E-4103-02","kind":"released","order":"BK-4103","parcel":"PK-733","source":"warehouse"},{"at":"2026-06-17T07:25:00Z","event_id":"E-4103-03","kind":"collected","order":"BK-4103","parcel":"PK-733","source":"carrier"},{"at":"2026-06-17T07:51:00Z","event_id":"E-4103-04","kind":"delivered","order":"BK-4103","parcel":"PK-733","source":"carrier"},{"at":"2026-06-17T08:03:00Z","event_id":"E-4103-05","kind":"receipt_disputed","order":"BK-4103","parcel":"PK-733","source":"support"}],"evidence":["carrier/E-4103-04","support/E-4103-05"],"item":"folder","next":null,"order_id":"BK-4103","owner":"support","parcel":"PK-733","policy":"dispatch-1","qty":3,"reason":"dispute","reviews":[],"revision":6,"sku":"FOLIO-6"}],"BK-4104":[{"allowed":["in_transit"],"current":null,"decision":"review","draft":["The carrier has recorded your parcel in transit. I don\u2019t yet have a confirmed delivery time.","Wed\u0142ug ostatniego skanu przewo\u017anika przesy\u0142ka jest w drodze. Nie mam jeszcze potwierdzonej daty dor\u0119czenia."],"events":[{"at":"2026-06-17T07:12:00Z","event_id":"E-4104-00","kind":"order_opened","order":"BK-4104","parcel":"PK-734","source":"store"},{"at":"2026-06-17T07:21:00Z","event_id":"E-4104-01","kind":"packed","order":"BK-4104","parcel":"PK-734","source":"warehouse"},{"at":"2026-06-17T07:29:00Z","event_id":"E-4104-02","kind":"label_created","order":"BK-4104","parcel":"PK-734","source":"carrier"},{"at":"2026-06-17T07:56:00Z","event_id":"E-4104-03","kind":"collected","order":"BK-4104","parcel":"PK-734","source":"carrier"},{"at":"2026-06-17T08:05:00Z","event_id":"E-4104-04","kind":"in_transit","order":"BK-4104","parcel":"PK-734","source":"carrier"},{"at":"2026-06-17T08:25:00Z","event_id":"E-4104-05","kind":"where_is_it","order":"BK-4104","parcel":"PK-734","source":"support"}],"evidence":["carrier/E-4104-04"],"item":"calendar","next":"delivered","order_id":"BK-4104","owner":"support","parcel":"PK-734","policy":"dispatch-1","qty":1,"reason":"transit","reviews":[],"revision":6,"sku":"DESK-26"},{"allowed":["delivered"],"current":null,"decision":"review","draft":["The carrier has recorded a delivery scan. Could you confirm whether the parcel reached you?","Przewo\u017anik odnotowa\u0142 dor\u0119czenie. Czy mo\u017cesz potwierdzi\u0107, \u017ce przesy\u0142ka do Ciebie dotar\u0142a?"],"events":[{"at":"2026-06-17T07:12:00Z","event_id":"E-4104-00","kind":"order_opened","order":"BK-4104","parcel":"PK-734","source":"store"},{"at":"2026-06-17T07:21:00Z","event_id":"E-4104-01","kind":"packed","order":"BK-4104","parcel":"PK-734","source":"warehouse"},{"at":"2026-06-17T07:29:00Z","event_id":"E-4104-02","kind":"label_created","order":"BK-4104","parcel":"PK-734","source":"carrier"},{"at":"2026-06-17T07:56:00Z","event_id":"E-4104-03","kind":"collected","order":"BK-4104","parcel":"PK-734","source":"carrier"},{"at":"2026-06-17T08:05:00Z","event_id":"E-4104-04","kind":"in_transit","order":"BK-4104","parcel":"PK-734","source":"carrier"},{"at":"2026-06-17T08:25:00Z","event_id":"E-4104-05","kind":"where_is_it","order":"BK-4104","parcel":"PK-734","source":"support"},{"at":"2026-06-17T08:34:00Z","event_id":"DEMO-BK-4104-6","kind":"delivered","order":"BK-4104","parcel":"PK-734","source":"carrier"}],"evidence":["carrier/DEMO-BK-4104-6"],"item":"calendar","next":"receipt_confirmed","order_id":"BK-4104","owner":"support","parcel":"PK-734","policy":"dispatch-1","qty":1,"reason":"delivery_scan","reviews":[],"revision":7,"sku":"DESK-26"},{"allowed":[],"current":null,"decision":"closed","draft":null,"events":[{"at":"2026-06-17T07:12:00Z","event_id":"E-4104-00","kind":"order_opened","order":"BK-4104","parcel":"PK-734","source":"store"},{"at":"2026-06-17T07:21:00Z","event_id":"E-4104-01","kind":"packed","order":"BK-4104","parcel":"PK-734","source":"warehouse"},{"at":"2026-06-17T07:29:00Z","event_id":"E-4104-02","kind":"label_created","order":"BK-4104","parcel":"PK-734","source":"carrier"},{"at":"2026-06-17T07:56:00Z","event_id":"E-4104-03","kind":"collected","order":"BK-4104","parcel":"PK-734","source":"carrier"},{"at":"2026-06-17T08:05:00Z","event_id":"E-4104-04","kind":"in_transit","order":"BK-4104","parcel":"PK-734","source":"carrier"},{"at":"2026-06-17T08:25:00Z","event_id":"E-4104-05","kind":"where_is_it","order":"BK-4104","parcel":"PK-734","source":"support"},{"at":"2026-06-17T08:34:00Z","event_id":"DEMO-BK-4104-6","kind":"delivered","order":"BK-4104","parcel":"PK-734","source":"carrier"},{"at":"2026-06-17T08:43:00Z","event_id":"DEMO-BK-4104-7","kind":"receipt_confirmed","order":"BK-4104","parcel":"PK-734","source":"support"}],"evidence":["carrier/DEMO-BK-4104-6","support/DEMO-BK-4104-7"],"item":"calendar","next":null,"order_id":"BK-4104","owner":"support","parcel":"PK-734","policy":"dispatch-1","qty":1,"reason":"resolved","reviews":[],"revision":8,"sku":"DESK-26"}],"BK-4105":[{"allowed":[],"current":null,"decision":"hold","draft":null,"events":[{"at":"2026-06-17T07:16:00Z","event_id":"E-4105-00","kind":"order_opened","order":"BK-4105","parcel":"PK-735","source":"store"},{"at":"2026-06-17T07:38:00Z","event_id":"E-4105-01","kind":"packed","order":"BK-4105","parcel":"PK-735","source":"warehouse"},{"at":"2026-06-17T07:41:00Z","event_id":"E-4105-02","kind":"label_created","order":"BK-4105","parcel":"PK-735","source":"carrier"},{"at":"2026-06-17T08:06:00Z","event_id":"E-4105-03","kind":"where_is_it","order":"BK-4105","parcel":"PK-735","source":"support"}],"evidence":["carrier/E-4105-02"],"item":"tape","next":"collected","order_id":"BK-4105","owner":"warehouse","parcel":"PK-735","policy":"dispatch-1","qty":4,"reason":"label_only","reviews":[],"revision":4,"sku":"ROLL-4"},{"allowed":["collected"],"current":null,"decision":"review","draft":["The carrier has confirmed collection of your parcel. I don\u2019t yet have a confirmed delivery time.","Przewo\u017anik potwierdzi\u0142 odbi\u00f3r przesy\u0142ki. Nie mam jeszcze potwierdzonej daty dor\u0119czenia."],"events":[{"at":"2026-06-17T07:16:00Z","event_id":"E-4105-00","kind":"order_opened","order":"BK-4105","parcel":"PK-735","source":"store"},{"at":"2026-06-17T07:38:00Z","event_id":"E-4105-01","kind":"packed","order":"BK-4105","parcel":"PK-735","source":"warehouse"},{"at":"2026-06-17T07:41:00Z","event_id":"E-4105-02","kind":"label_created","order":"BK-4105","parcel":"PK-735","source":"carrier"},{"at":"2026-06-17T08:06:00Z","event_id":"E-4105-03","kind":"where_is_it","order":"BK-4105","parcel":"PK-735","source":"support"},{"at":"2026-06-17T08:15:00Z","event_id":"DEMO-BK-4105-4","kind":"collected","order":"BK-4105","parcel":"PK-735","source":"carrier"}],"evidence":["carrier/DEMO-BK-4105-4"],"item":"tape","next":"in_transit","order_id":"BK-4105","owner":"support","parcel":"PK-735","policy":"dispatch-1","qty":4,"reason":"collection","reviews":[],"revision":5,"sku":"ROLL-4"},{"allowed":["in_transit"],"current":null,"decision":"review","draft":["The carrier has recorded your parcel in transit. I don\u2019t yet have a confirmed delivery time.","Wed\u0142ug ostatniego skanu przewo\u017anika przesy\u0142ka jest w drodze. Nie mam jeszcze potwierdzonej daty dor\u0119czenia."],"events":[{"at":"2026-06-17T07:16:00Z","event_id":"E-4105-00","kind":"order_opened","order":"BK-4105","parcel":"PK-735","source":"store"},{"at":"2026-06-17T07:38:00Z","event_id":"E-4105-01","kind":"packed","order":"BK-4105","parcel":"PK-735","source":"warehouse"},{"at":"2026-06-17T07:41:00Z","event_id":"E-4105-02","kind":"label_created","order":"BK-4105","parcel":"PK-735","source":"carrier"},{"at":"2026-06-17T08:06:00Z","event_id":"E-4105-03","kind":"where_is_it","order":"BK-4105","parcel":"PK-735","source":"support"},{"at":"2026-06-17T08:15:00Z","event_id":"DEMO-BK-4105-4","kind":"collected","order":"BK-4105","parcel":"PK-735","source":"carrier"},{"at":"2026-06-17T08:24:00Z","event_id":"DEMO-BK-4105-5","kind":"in_transit","order":"BK-4105","parcel":"PK-735","source":"carrier"}],"evidence":["carrier/DEMO-BK-4105-5"],"item":"tape","next":"delivered","order_id":"BK-4105","owner":"support","parcel":"PK-735","policy":"dispatch-1","qty":4,"reason":"transit","reviews":[],"revision":6,"sku":"ROLL-4"},{"allowed":["delivered"],"current":null,"decision":"review","draft":["The carrier has recorded a delivery scan. Could you confirm whether the parcel reached you?","Przewo\u017anik odnotowa\u0142 dor\u0119czenie. Czy mo\u017cesz potwierdzi\u0107, \u017ce przesy\u0142ka do Ciebie dotar\u0142a?"],"events":[{"at":"2026-06-17T07:16:00Z","event_id":"E-4105-00","kind":"order_opened","order":"BK-4105","parcel":"PK-735","source":"store"},{"at":"2026-06-17T07:38:00Z","event_id":"E-4105-01","kind":"packed","order":"BK-4105","parcel":"PK-735","source":"warehouse"},{"at":"2026-06-17T07:41:00Z","event_id":"E-4105-02","kind":"label_created","order":"BK-4105","parcel":"PK-735","source":"carrier"},{"at":"2026-06-17T08:06:00Z","event_id":"E-4105-03","kind":"where_is_it","order":"BK-4105","parcel":"PK-735","source":"support"},{"at":"2026-06-17T08:15:00Z","event_id":"DEMO-BK-4105-4","kind":"collected","order":"BK-4105","parcel":"PK-735","source":"carrier"},{"at":"2026-06-17T08:24:00Z","event_id":"DEMO-BK-4105-5","kind":"in_transit","order":"BK-4105","parcel":"PK-735","source":"carrier"},{"at":"2026-06-17T08:33:00Z","event_id":"DEMO-BK-4105-6","kind":"delivered","order":"BK-4105","parcel":"PK-735","source":"carrier"}],"evidence":["carrier/DEMO-BK-4105-6"],"item":"tape","next":"receipt_confirmed","order_id":"BK-4105","owner":"support","parcel":"PK-735","policy":"dispatch-1","qty":4,"reason":"delivery_scan","reviews":[],"revision":7,"sku":"ROLL-4"},{"allowed":[],"current":null,"decision":"closed","draft":null,"events":[{"at":"2026-06-17T07:16:00Z","event_id":"E-4105-00","kind":"order_opened","order":"BK-4105","parcel":"PK-735","source":"store"},{"at":"2026-06-17T07:38:00Z","event_id":"E-4105-01","kind":"packed","order":"BK-4105","parcel":"PK-735","source":"warehouse"},{"at":"2026-06-17T07:41:00Z","event_id":"E-4105-02","kind":"label_created","order":"BK-4105","parcel":"PK-735","source":"carrier"},{"at":"2026-06-17T08:06:00Z","event_id":"E-4105-03","kind":"where_is_it","order":"BK-4105","parcel":"PK-735","source":"support"},{"at":"2026-06-17T08:15:00Z","event_id":"DEMO-BK-4105-4","kind":"collected","order":"BK-4105","parcel":"PK-735","source":"carrier"},{"at":"2026-06-17T08:24:00Z","event_id":"DEMO-BK-4105-5","kind":"in_transit","order":"BK-4105","parcel":"PK-735","source":"carrier"},{"at":"2026-06-17T08:33:00Z","event_id":"DEMO-BK-4105-6","kind":"delivered","order":"BK-4105","parcel":"PK-735","source":"carrier"},{"at":"2026-06-17T08:42:00Z","event_id":"DEMO-BK-4105-7","kind":"receipt_confirmed","order":"BK-4105","parcel":"PK-735","source":"support"}],"evidence":["carrier/DEMO-BK-4105-6","support/DEMO-BK-4105-7"],"item":"tape","next":null,"order_id":"BK-4105","owner":"support","parcel":"PK-735","policy":"dispatch-1","qty":4,"reason":"resolved","reviews":[],"revision":8,"sku":"ROLL-4"}],"BK-4106":[{"allowed":[],"current":null,"decision":"closed","draft":null,"events":[{"at":"2026-06-17T07:20:00Z","event_id":"E-4106-00","kind":"order_opened","order":"BK-4106","parcel":"PK-736","source":"store"},{"at":"2026-06-17T07:23:00Z","event_id":"E-4106-01","kind":"packed","order":"BK-4106","parcel":"PK-736","source":"warehouse"},{"at":"2026-06-17T07:30:00Z","event_id":"E-4106-02","kind":"label_created","order":"BK-4106","parcel":"PK-736","source":"carrier"},{"at":"2026-06-17T07:49:00Z","event_id":"E-4106-03","kind":"collected","order":"BK-4106","parcel":"PK-736","source":"carrier"},{"at":"2026-06-17T08:24:00Z","event_id":"E-4106-04","kind":"delivered","order":"BK-4106","parcel":"PK-736","source":"carrier"},{"at":"2026-06-17T08:30:00Z","event_id":"E-4106-05","kind":"receipt_confirmed","order":"BK-4106","parcel":"PK-736","source":"support"}],"evidence":["carrier/E-4106-04","support/E-4106-05"],"item":"notebook","next":null,"order_id":"BK-4106","owner":"support","parcel":"PK-736","policy":"dispatch-1","qty":1,"reason":"resolved","reviews":[],"revision":6,"sku":"A5-MOSS"}],"BK-4107":[{"allowed":[],"current":null,"decision":"hold","draft":null,"events":[{"at":"2026-06-17T07:24:00Z","event_id":"E-4107-00","kind":"order_opened","order":"BK-4107","parcel":"PK-737","source":"store"},{"at":"2026-06-17T07:36:00Z","event_id":"E-4107-01","kind":"packed","order":"BK-4107","parcel":"PK-737","source":"warehouse"},{"at":"2026-06-17T07:41:00Z","event_id":"E-4107-02","kind":"released","order":"BK-4107","parcel":"PK-737","source":"warehouse"},{"at":"2026-06-17T07:46:00Z","event_id":"E-4107-03","kind":"collected","order":"BK-4107","parcel":"PK-737","source":"carrier"},{"at":"2026-06-17T08:15:00Z","event_id":"E-4107-04","kind":"exception","order":"BK-4107","parcel":"PK-737","source":"carrier"},{"at":"2026-06-17T08:33:00Z","event_id":"E-4107-05","kind":"where_is_it","order":"BK-4107","parcel":"PK-737","source":"support"}],"evidence":["carrier/E-4107-04"],"item":"folder","next":"in_transit","order_id":"BK-4107","owner":"carrier","parcel":"PK-737","policy":"dispatch-1","qty":2,"reason":"exception","reviews":[],"revision":6,"sku":"FOLIO-6"},{"allowed":["in_transit"],"current":null,"decision":"review","draft":["The carrier has recorded your parcel in transit. I don\u2019t yet have a confirmed delivery time.","Wed\u0142ug ostatniego skanu przewo\u017anika przesy\u0142ka jest w drodze. Nie mam jeszcze potwierdzonej daty dor\u0119czenia."],"events":[{"at":"2026-06-17T07:24:00Z","event_id":"E-4107-00","kind":"order_opened","order":"BK-4107","parcel":"PK-737","source":"store"},{"at":"2026-06-17T07:36:00Z","event_id":"E-4107-01","kind":"packed","order":"BK-4107","parcel":"PK-737","source":"warehouse"},{"at":"2026-06-17T07:41:00Z","event_id":"E-4107-02","kind":"released","order":"BK-4107","parcel":"PK-737","source":"warehouse"},{"at":"2026-06-17T07:46:00Z","event_id":"E-4107-03","kind":"collected","order":"BK-4107","parcel":"PK-737","source":"carrier"},{"at":"2026-06-17T08:15:00Z","event_id":"E-4107-04","kind":"exception","order":"BK-4107","parcel":"PK-737","source":"carrier"},{"at":"2026-06-17T08:33:00Z","event_id":"E-4107-05","kind":"where_is_it","order":"BK-4107","parcel":"PK-737","source":"support"},{"at":"2026-06-17T08:42:00Z","event_id":"DEMO-BK-4107-6","kind":"in_transit","order":"BK-4107","parcel":"PK-737","source":"carrier"}],"evidence":["carrier/DEMO-BK-4107-6"],"item":"folder","next":"delivered","order_id":"BK-4107","owner":"support","parcel":"PK-737","policy":"dispatch-1","qty":2,"reason":"transit","reviews":[],"revision":7,"sku":"FOLIO-6"},{"allowed":["delivered"],"current":null,"decision":"review","draft":["The carrier has recorded a delivery scan. Could you confirm whether the parcel reached you?","Przewo\u017anik odnotowa\u0142 dor\u0119czenie. Czy mo\u017cesz potwierdzi\u0107, \u017ce przesy\u0142ka do Ciebie dotar\u0142a?"],"events":[{"at":"2026-06-17T07:24:00Z","event_id":"E-4107-00","kind":"order_opened","order":"BK-4107","parcel":"PK-737","source":"store"},{"at":"2026-06-17T07:36:00Z","event_id":"E-4107-01","kind":"packed","order":"BK-4107","parcel":"PK-737","source":"warehouse"},{"at":"2026-06-17T07:41:00Z","event_id":"E-4107-02","kind":"released","order":"BK-4107","parcel":"PK-737","source":"warehouse"},{"at":"2026-06-17T07:46:00Z","event_id":"E-4107-03","kind":"collected","order":"BK-4107","parcel":"PK-737","source":"carrier"},{"at":"2026-06-17T08:15:00Z","event_id":"E-4107-04","kind":"exception","order":"BK-4107","parcel":"PK-737","source":"carrier"},{"at":"2026-06-17T08:33:00Z","event_id":"E-4107-05","kind":"where_is_it","order":"BK-4107","parcel":"PK-737","source":"support"},{"at":"2026-06-17T08:42:00Z","event_id":"DEMO-BK-4107-6","kind":"in_transit","order":"BK-4107","parcel":"PK-737","source":"carrier"},{"at":"2026-06-17T08:51:00Z","event_id":"DEMO-BK-4107-7","kind":"delivered","order":"BK-4107","parcel":"PK-737","source":"carrier"}],"evidence":["carrier/DEMO-BK-4107-7"],"item":"folder","next":"receipt_confirmed","order_id":"BK-4107","owner":"support","parcel":"PK-737","policy":"dispatch-1","qty":2,"reason":"delivery_scan","reviews":[],"revision":8,"sku":"FOLIO-6"},{"allowed":[],"current":null,"decision":"closed","draft":null,"events":[{"at":"2026-06-17T07:24:00Z","event_id":"E-4107-00","kind":"order_opened","order":"BK-4107","parcel":"PK-737","source":"store"},{"at":"2026-06-17T07:36:00Z","event_id":"E-4107-01","kind":"packed","order":"BK-4107","parcel":"PK-737","source":"warehouse"},{"at":"2026-06-17T07:41:00Z","event_id":"E-4107-02","kind":"released","order":"BK-4107","parcel":"PK-737","source":"warehouse"},{"at":"2026-06-17T07:46:00Z","event_id":"E-4107-03","kind":"collected","order":"BK-4107","parcel":"PK-737","source":"carrier"},{"at":"2026-06-17T08:15:00Z","event_id":"E-4107-04","kind":"exception","order":"BK-4107","parcel":"PK-737","source":"carrier"},{"at":"2026-06-17T08:33:00Z","event_id":"E-4107-05","kind":"where_is_it","order":"BK-4107","parcel":"PK-737","source":"support"},{"at":"2026-06-17T08:42:00Z","event_id":"DEMO-BK-4107-6","kind":"in_transit","order":"BK-4107","parcel":"PK-737","source":"carrier"},{"at":"2026-06-17T08:51:00Z","event_id":"DEMO-BK-4107-7","kind":"delivered","order":"BK-4107","parcel":"PK-737","source":"carrier"},{"at":"2026-06-17T09:00:00Z","event_id":"DEMO-BK-4107-8","kind":"receipt_confirmed","order":"BK-4107","parcel":"PK-737","source":"support"}],"evidence":["carrier/DEMO-BK-4107-7","support/DEMO-BK-4107-8"],"item":"folder","next":null,"order_id":"BK-4107","owner":"support","parcel":"PK-737","policy":"dispatch-1","qty":2,"reason":"resolved","reviews":[],"revision":9,"sku":"FOLIO-6"}],"BK-4108":[{"allowed":["delivered"],"current":null,"decision":"review","draft":["The carrier has recorded a delivery scan. Could you confirm whether the parcel reached you?","Przewo\u017anik odnotowa\u0142 dor\u0119czenie. Czy mo\u017cesz potwierdzi\u0107, \u017ce przesy\u0142ka do Ciebie dotar\u0142a?"],"events":[{"at":"2026-06-17T07:28:00Z","event_id":"E-4108-00","kind":"order_opened","order":"BK-4108","parcel":"PK-738","source":"store"},{"at":"2026-06-17T07:38:00Z","event_id":"E-4108-01","kind":"packed","order":"BK-4108","parcel":"PK-738","source":"warehouse"},{"at":"2026-06-17T07:45:00Z","event_id":"E-4108-02","kind":"label_created","order":"BK-4108","parcel":"PK-738","source":"carrier"},{"at":"2026-06-17T08:01:00Z","event_id":"E-4108-03","kind":"collected","order":"BK-4108","parcel":"PK-738","source":"carrier"},{"at":"2026-06-17T08:18:00Z","event_id":"E-4108-04","kind":"where_is_it","order":"BK-4108","parcel":"PK-738","source":"support"},{"at":"2026-06-17T08:43:00Z","event_id":"E-4108-05","kind":"delivered","order":"BK-4108","parcel":"PK-738","source":"carrier"}],"evidence":["carrier/E-4108-05"],"item":"pen","next":"receipt_confirmed","order_id":"BK-4108","owner":"support","parcel":"PK-738","policy":"dispatch-1","qty":1,"reason":"delivery_scan","reviews":[],"revision":6,"sku":"INK-02"},{"allowed":[],"current":null,"decision":"closed","draft":null,"events":[{"at":"2026-06-17T07:28:00Z","event_id":"E-4108-00","kind":"order_opened","order":"BK-4108","parcel":"PK-738","source":"store"},{"at":"2026-06-17T07:38:00Z","event_id":"E-4108-01","kind":"packed","order":"BK-4108","parcel":"PK-738","source":"warehouse"},{"at":"2026-06-17T07:45:00Z","event_id":"E-4108-02","kind":"label_created","order":"BK-4108","parcel":"PK-738","source":"carrier"},{"at":"2026-06-17T08:01:00Z","event_id":"E-4108-03","kind":"collected","order":"BK-4108","parcel":"PK-738","source":"carrier"},{"at":"2026-06-17T08:18:00Z","event_id":"E-4108-04","kind":"where_is_it","order":"BK-4108","parcel":"PK-738","source":"support"},{"at":"2026-06-17T08:43:00Z","event_id":"E-4108-05","kind":"delivered","order":"BK-4108","parcel":"PK-738","source":"carrier"},{"at":"2026-06-17T08:52:00Z","event_id":"DEMO-BK-4108-6","kind":"receipt_confirmed","order":"BK-4108","parcel":"PK-738","source":"support"}],"evidence":["carrier/E-4108-05","support/DEMO-BK-4108-6"],"item":"pen","next":null,"order_id":"BK-4108","owner":"support","parcel":"PK-738","policy":"dispatch-1","qty":1,"reason":"resolved","reviews":[],"revision":7,"sku":"INK-02"}],"BK-4109":[{"allowed":[],"current":null,"decision":"closed","draft":null,"events":[{"at":"2026-06-17T07:32:00Z","event_id":"E-4109-00","kind":"order_opened","order":"BK-4109","parcel":"PK-739","source":"store"},{"at":"2026-06-17T07:37:00Z","event_id":"E-4109-01","kind":"packed","order":"BK-4109","parcel":"PK-739","source":"warehouse"},{"at":"2026-06-17T07:43:00Z","event_id":"E-4109-02","kind":"label_created","order":"BK-4109","parcel":"PK-739","source":"carrier"},{"at":"2026-06-17T07:51:00Z","event_id":"E-4109-03","kind":"voided","order":"BK-4109","parcel":"PK-739","source":"store"}],"evidence":["store/E-4109-03"],"item":"notebook","next":null,"order_id":"BK-4109","owner":"store","parcel":"PK-739","policy":"dispatch-1","qty":5,"reason":"void","reviews":[],"revision":4,"sku":"A5-MOSS"}],"BK-4110":[{"allowed":[],"current":null,"decision":"hold","draft":null,"events":[{"at":"2026-06-17T07:36:00Z","event_id":"E-4110-00","kind":"order_opened","order":"BK-4110","parcel":"PK-740","source":"store"},{"at":"2026-06-17T07:57:00Z","event_id":"E-4110-01","kind":"packed","order":"BK-4110","parcel":"PK-740","source":"warehouse"},{"at":"2026-06-17T08:09:00Z","event_id":"E-4110-02","kind":"released","order":"BK-4110","parcel":"PK-740","source":"warehouse"},{"at":"2026-06-17T08:18:00Z","event_id":"E-4110-03","kind":"voided","order":"BK-4110","parcel":"PK-740","source":"store"},{"at":"2026-06-17T08:24:00Z","event_id":"E-4110-04","kind":"collected","order":"BK-4110","parcel":"PK-740","source":"carrier"}],"evidence":["store/E-4110-03","carrier/E-4110-04"],"item":"calendar","next":null,"order_id":"BK-4110","owner":"operations","parcel":"PK-740","policy":"dispatch-1","qty":1,"reason":"void_with_activity","reviews":[],"revision":5,"sku":"DESK-26"}],"BK-4111":[{"allowed":[],"current":null,"decision":"hold","draft":null,"events":[{"at":"2026-06-17T07:40:00Z","event_id":"E-4111-00","kind":"order_opened","order":"BK-4111","parcel":"PK-741","source":"store"},{"at":"2026-06-17T07:43:00Z","event_id":"E-4111-01","kind":"packed","order":"BK-4111","parcel":"PK-741","source":"warehouse"},{"at":"2026-06-17T07:55:00Z","event_id":"E-4111-02","kind":"label_created","order":"BK-4111","parcel":"PK-741","source":"carrier"},{"at":"2026-06-17T08:04:00Z","event_id":"E-4111-03","kind":"collected","order":"BK-4111","parcel":"PK-741","source":"carrier"},{"at":"2026-06-17T08:46:00Z","event_id":"E-4111-04","kind":"delivered","order":"BK-4111","parcel":"PK-741","source":"carrier"},{"at":"2026-06-17T08:46:00Z","event_id":"E-4111-05","kind":"exception","order":"BK-4111","parcel":"PK-741","source":"carrier"}],"evidence":["carrier/E-4111-04","carrier/E-4111-05"],"item":"tape","next":null,"order_id":"BK-4111","owner":"operations","parcel":"PK-741","policy":"dispatch-1","qty":2,"reason":"simultaneous","reviews":[],"revision":6,"sku":"ROLL-4"}],"BK-4112":[{"allowed":[],"current":null,"decision":"hold","draft":null,"events":[{"at":"2026-06-17T07:44:00Z","event_id":"E-4112-00","kind":"order_opened","order":"BK-4112","parcel":"PK-742","source":"store"},{"at":"2026-06-17T07:53:00Z","event_id":"E-4112-01","kind":"packed","order":"BK-4112","parcel":"PK-742","source":"warehouse"},{"at":"2026-06-17T08:14:00Z","event_id":"E-4112-02","kind":"where_is_it","order":"BK-4112","parcel":"PK-742","source":"support"}],"evidence":["warehouse/E-4112-01"],"item":"folder","next":"label_created","order_id":"BK-4112","owner":"warehouse","parcel":"PK-742","policy":"dispatch-1","qty":1,"reason":"packing","reviews":[],"revision":3,"sku":"FOLIO-6"},{"allowed":[],"current":null,"decision":"hold","draft":null,"events":[{"at":"2026-06-17T07:44:00Z","event_id":"E-4112-00","kind":"order_opened","order":"BK-4112","parcel":"PK-742","source":"store"},{"at":"2026-06-17T07:53:00Z","event_id":"E-4112-01","kind":"packed","order":"BK-4112","parcel":"PK-742","source":"warehouse"},{"at":"2026-06-17T08:14:00Z","event_id":"E-4112-02","kind":"where_is_it","order":"BK-4112","parcel":"PK-742","source":"support"},{"at":"2026-06-17T08:23:00Z","event_id":"DEMO-BK-4112-3","kind":"label_created","order":"BK-4112","parcel":"PK-742","source":"carrier"}],"evidence":["carrier/DEMO-BK-4112-3"],"item":"folder","next":"collected","order_id":"BK-4112","owner":"warehouse","parcel":"PK-742","policy":"dispatch-1","qty":1,"reason":"label_only","reviews":[],"revision":4,"sku":"FOLIO-6"},{"allowed":["collected"],"current":null,"decision":"review","draft":["The carrier has confirmed collection of your parcel. I don\u2019t yet have a confirmed delivery time.","Przewo\u017anik potwierdzi\u0142 odbi\u00f3r przesy\u0142ki. Nie mam jeszcze potwierdzonej daty dor\u0119czenia."],"events":[{"at":"2026-06-17T07:44:00Z","event_id":"E-4112-00","kind":"order_opened","order":"BK-4112","parcel":"PK-742","source":"store"},{"at":"2026-06-17T07:53:00Z","event_id":"E-4112-01","kind":"packed","order":"BK-4112","parcel":"PK-742","source":"warehouse"},{"at":"2026-06-17T08:14:00Z","event_id":"E-4112-02","kind":"where_is_it","order":"BK-4112","parcel":"PK-742","source":"support"},{"at":"2026-06-17T08:23:00Z","event_id":"DEMO-BK-4112-3","kind":"label_created","order":"BK-4112","parcel":"PK-742","source":"carrier"},{"at":"2026-06-17T08:32:00Z","event_id":"DEMO-BK-4112-4","kind":"collected","order":"BK-4112","parcel":"PK-742","source":"carrier"}],"evidence":["carrier/DEMO-BK-4112-4"],"item":"folder","next":"in_transit","order_id":"BK-4112","owner":"support","parcel":"PK-742","policy":"dispatch-1","qty":1,"reason":"collection","reviews":[],"revision":5,"sku":"FOLIO-6"},{"allowed":["in_transit"],"current":null,"decision":"review","draft":["The carrier has recorded your parcel in transit. I don\u2019t yet have a confirmed delivery time.","Wed\u0142ug ostatniego skanu przewo\u017anika przesy\u0142ka jest w drodze. Nie mam jeszcze potwierdzonej daty dor\u0119czenia."],"events":[{"at":"2026-06-17T07:44:00Z","event_id":"E-4112-00","kind":"order_opened","order":"BK-4112","parcel":"PK-742","source":"store"},{"at":"2026-06-17T07:53:00Z","event_id":"E-4112-01","kind":"packed","order":"BK-4112","parcel":"PK-742","source":"warehouse"},{"at":"2026-06-17T08:14:00Z","event_id":"E-4112-02","kind":"where_is_it","order":"BK-4112","parcel":"PK-742","source":"support"},{"at":"2026-06-17T08:23:00Z","event_id":"DEMO-BK-4112-3","kind":"label_created","order":"BK-4112","parcel":"PK-742","source":"carrier"},{"at":"2026-06-17T08:32:00Z","event_id":"DEMO-BK-4112-4","kind":"collected","order":"BK-4112","parcel":"PK-742","source":"carrier"},{"at":"2026-06-17T08:41:00Z","event_id":"DEMO-BK-4112-5","kind":"in_transit","order":"BK-4112","parcel":"PK-742","source":"carrier"}],"evidence":["carrier/DEMO-BK-4112-5"],"item":"folder","next":"delivered","order_id":"BK-4112","owner":"support","parcel":"PK-742","policy":"dispatch-1","qty":1,"reason":"transit","reviews":[],"revision":6,"sku":"FOLIO-6"},{"allowed":["delivered"],"current":null,"decision":"review","draft":["The carrier has recorded a delivery scan. Could you confirm whether the parcel reached you?","Przewo\u017anik odnotowa\u0142 dor\u0119czenie. Czy mo\u017cesz potwierdzi\u0107, \u017ce przesy\u0142ka do Ciebie dotar\u0142a?"],"events":[{"at":"2026-06-17T07:44:00Z","event_id":"E-4112-00","kind":"order_opened","order":"BK-4112","parcel":"PK-742","source":"store"},{"at":"2026-06-17T07:53:00Z","event_id":"E-4112-01","kind":"packed","order":"BK-4112","parcel":"PK-742","source":"warehouse"},{"at":"2026-06-17T08:14:00Z","event_id":"E-4112-02","kind":"where_is_it","order":"BK-4112","parcel":"PK-742","source":"support"},{"at":"2026-06-17T08:23:00Z","event_id":"DEMO-BK-4112-3","kind":"label_created","order":"BK-4112","parcel":"PK-742","source":"carrier"},{"at":"2026-06-17T08:32:00Z","event_id":"DEMO-BK-4112-4","kind":"collected","order":"BK-4112","parcel":"PK-742","source":"carrier"},{"at":"2026-06-17T08:41:00Z","event_id":"DEMO-BK-4112-5","kind":"in_transit","order":"BK-4112","parcel":"PK-742","source":"carrier"},{"at":"2026-06-17T08:50:00Z","event_id":"DEMO-BK-4112-6","kind":"delivered","order":"BK-4112","parcel":"PK-742","source":"carrier"}],"evidence":["carrier/DEMO-BK-4112-6"],"item":"folder","next":"receipt_confirmed","order_id":"BK-4112","owner":"support","parcel":"PK-742","policy":"dispatch-1","qty":1,"reason":"delivery_scan","reviews":[],"revision":7,"sku":"FOLIO-6"},{"allowed":[],"current":null,"decision":"closed","draft":null,"events":[{"at":"2026-06-17T07:44:00Z","event_id":"E-4112-00","kind":"order_opened","order":"BK-4112","parcel":"PK-742","source":"store"},{"at":"2026-06-17T07:53:00Z","event_id":"E-4112-01","kind":"packed","order":"BK-4112","parcel":"PK-742","source":"warehouse"},{"at":"2026-06-17T08:14:00Z","event_id":"E-4112-02","kind":"where_is_it","order":"BK-4112","parcel":"PK-742","source":"support"},{"at":"2026-06-17T08:23:00Z","event_id":"DEMO-BK-4112-3","kind":"label_created","order":"BK-4112","parcel":"PK-742","source":"carrier"},{"at":"2026-06-17T08:32:00Z","event_id":"DEMO-BK-4112-4","kind":"collected","order":"BK-4112","parcel":"PK-742","source":"carrier"},{"at":"2026-06-17T08:41:00Z","event_id":"DEMO-BK-4112-5","kind":"in_transit","order":"BK-4112","parcel":"PK-742","source":"carrier"},{"at":"2026-06-17T08:50:00Z","event_id":"DEMO-BK-4112-6","kind":"delivered","order":"BK-4112","parcel":"PK-742","source":"carrier"},{"at":"2026-06-17T08:59:00Z","event_id":"DEMO-BK-4112-7","kind":"receipt_confirmed","order":"BK-4112","parcel":"PK-742","source":"support"}],"evidence":["carrier/DEMO-BK-4112-6","support/DEMO-BK-4112-7"],"item":"folder","next":null,"order_id":"BK-4112","owner":"support","parcel":"PK-742","policy":"dispatch-1","qty":1,"reason":"resolved","reviews":[],"revision":8,"sku":"FOLIO-6"}]};
+const transport = (() => {
+  const local = tape !== null;
+  let index, records;
+
+  function reset(){
+    index = new Map();
+    records = new Map();
+    if (local) for (const id of Object.keys(tape)){
+      index.set(id, 0);
+      records.set(id, []);
+    }
+  }
+  reset();
+
+  function row(id){
+    const frame = tape[id][index.get(id)];
+    const reviews = records.get(id);
+    return {...frame, reviews, current: reviews.find(x=>x.revision===frame.revision) || null};
+  }
+  function simulate(path, body){
+    if (path === "/api/cases") return {cases: Object.keys(tape).map(row)};
+    const current = row(body.order);
+    if (current.revision !== body.revision || current.policy !== body.policy) throw Error("409");
+    if (path === "/api/advance"){
+      if (!current.next) throw Error("400");
+      index.set(body.order, index.get(body.order)+1);
+    } else if (path === "/api/review"){
+      const action = {hold:"escalated", review:"reviewed"}[current.decision];
+      if (!action || body.action !== action) throw Error("400");
+      if (!current.current) current.reviews.push({
+        revision:current.revision, policy:current.policy, action, reason:current.reason,
+        created:new Date().toISOString()
+      });
+    } else if (path === "/api/check"){
+      const exact = body.evidence.length===current.evidence.length &&
+        current.evidence.every(v=>body.evidence.includes(v));
+      const allowed = current.decision === "review" && current.allowed.includes(body.template) && exact;
+      return {verdict:allowed ? "review" : "reject"};
+    } else throw Error("404");
+    return row(body.order);
+  }
+
+  async function api(path, body){
+    if (local) return simulate(path,body);
+    const response = await fetch(path, body ? {
+      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)
+    } : {cache:"no-store"});
+    if (!response.ok) throw Error(String(response.status));
+    return response.json();
+  }
+  return {api,local,reset};
+})();
+</script>
+<script>
+"use strict";
+const byId = id=> document.getElementById(id);
+const query = new URLSearchParams(location.search);
+let lang = query.get("lang")==="pl" ? "pl" : "en";
+let selected = location.hash.slice(1) || "BK-4101";
+let items = [];
+let filter = "all", search = "", working = false, uncertain = false;
+let claim = "", tested = "", showTest = false;
+const t = name => words[lang][name] || name;
+const reason = row=>words[lang].reason[row.reason];
+const details = row=>[row.order_id,row.parcel,row.sku,t(row.item),reason(row)[0]].join(" ");
+const el = (name,cls,value) => {
+  const e=document.createElement(name);
+  if(cls) e.className=cls;
+  if(value!==undefined) e.textContent=value;
+  return e;
+};
+const button = (name,cls,act) => {
+  const b=el("button",cls,name);
+  b.type="button";
+  b.addEventListener("click",act);
+  return b;
+};
+const vline = row=>t("revision")+" "+row.revision;
+const banner = message=>{byId("banner").textContent=message?t(message):"";};
+function resetTest(){claim=""; tested=""; showTest=false;}
+function context(x){return {order:x.order_id,revision:x.revision,policy:x.policy};}
+function chosen(){return items.find(r=>r.order_id===selected);}
+function pickFilter(f){
+  filter=f;
+  resetTest();
+  render();
+  byId("counts").querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+}
+function choose(id){
+  selected=id;
+  banner("");
+  resetTest();
+  render();
+  if (matchMedia("(max-width: 760px)").matches){
+    byId("workspace").focus({preventScroll:true});
+    byId("workspace").scrollIntoView({block:"start"});
+  } else byId("cases").querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+}
+function render(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i]").forEach(v=>v.textContent=t(v.dataset.i));
+  byId("mode").textContent=t(transport.local?"offline":"live");
+  byId("refresh").textContent=t(transport.local?"reset":"refresh");
+  byId("refresh").disabled=working;
+  for(const key of ["en","pl"]) byId(key).setAttribute("aria-pressed",String(key===lang));
+  byId("search").placeholder=t("search");
+  byId("search").setAttribute("aria-label",t("search"));
+  byId("download").setAttribute("aria-label",t("report"));
+  const counts=byId("counts");
+  counts.replaceChildren();
+  counts.setAttribute("role","group");
+  counts.setAttribute("aria-label",t("filter"));
+  const subset=items.filter(x=>!search || details(x).toLowerCase().includes(search.toLowerCase()));
+  for (const key of ["all","hold","review","closed"]){
+    const n=subset.filter(x=>key==="all"|| x.decision===key).length;
+    const c=button("", "count "+key,()=>pickFilter(key));
+    c.append(el("span","indicator"),el("span","label",t(key)),el("b","",n));
+    c.setAttribute("aria-pressed",String(filter===key));
+    counts.append(c);
+  }
+  const visible=subset.filter(x=>filter==="all" || x.decision===filter);
+  if (!visible.some(r=>r.order_id===selected)){
+    selected=visible[0]?.order_id||"";
+    resetTest();
+  }
+  byId("subset").textContent=visible.length+" / "+items.length+" "+t("shown");
+  const list=byId("cases"), prev=list.scrollTop, offset=list.scrollLeft;
+  list.replaceChildren();
+  for(const row of visible){
+    const b=button("", "row "+row.decision,()=>choose(row.order_id));
+    b.setAttribute("aria-pressed",String(row.order_id===selected));
+    const top=el("div","rowtop");
+    top.append(el("b","mono",row.order_id), el("span","short",t(row.decision)));
+    const desc=el("div","shortTitle",reason(row)[0]);
+    b.append(top,desc,el("span","itemInfo",t(row.item)+"  ·  "+row.parcel));
+    list.append(b);
+  }
+  list.scrollTop=prev;
+  list.scrollLeft=offset;
+  const active=list.querySelector('[aria-pressed="true"]');
+  if(active){
+    const box=list.getBoundingClientRect(), within=active.getBoundingClientRect();
+    if(within.top<box.top||within.bottom>box.bottom) list.scrollTop+=within.top-box.top-4;
+    if(within.left<box.left||within.right>box.right) list.scrollLeft+=within.left-box.left-4;
+  }
+  byId("download").disabled=!items.length||working||uncertain;
+  const w=byId("workspace");
+  w.replaceChildren();
+  if(!visible.length){
+    const empty=el("div","empty");
+    empty.append(el("p","",t("none")),button(t("clear"),"primary",()=>{
+      search=byId("search").value="";pickFilter("all");
+    }));
+    w.append(empty);
+    return;
+  }
+  const x=chosen();
+  w.append(summary(x));
+  const split=el("div","split");
+  split.append(historyPanel(x),decisionPanel(x));
+  w.append(split);
+  const reviewlog=el("div","reviewlog");
+  reviewlog.append(el("h3","",t("reviewlog")));
+  if(!x.reviews.length)reviewlog.append(el("span","sub",t("noHistory")));
+  for(const r of x.reviews.slice().reverse()){
+    const current=r.revision===x.revision&&r.policy===x.policy;
+    const line=el("div","reviewItem");
+    line.append(el("b","",t(r.action)),el("span","",vline(r)),
+      el("span","",t(current?"current":"prior")),el("time","",r.created.slice(0,16).replace("T"," ")+" UTC"));
+    reviewlog.append(line);
+  }
+  w.append(reviewlog);
+}
+
+function summary(x){
+  const summary=el("section","summary "+x.decision);
+  const row=el("div","orderLine");
+  row.append(el("div","pill",t(x.decision)),el("strong","mono",x.order_id),
+    el("span","sub",vline(x)));
+  summary.append(row,el("h2","",reason(x)[0]),
+    el("p","product",t(x.item)+"  × "+x.qty+"   /   "+x.sku+"   /   "+x.parcel));
+  return summary;
+}
+function historyPanel(x){
+  const panel=el("section","timeline");
+  const title=el("div","linehead");
+  title.append(el("h3","",t("timeline")),el("span","sub","UTC"));
+  const events=el("ol","journey");
+  const dates=new Set(x.events.map(e=>e.at.slice(0,10)));
+  const seconds=x.events.some(e=>!e.at.endsWith(":00Z"));
+  if(seconds)events.classList.add("seconds");
+  for (const e of [...x.events].reverse()){
+    const ref=e.source+"/"+e.event_id;
+    const tagged=x.evidence.includes(ref);
+    const li=el("li",tagged?"tagged":"");
+    const time=el("time","mono",e.at.slice(11,seconds?19:16));
+    time.dateTime=e.at;
+    time.title=e.at;
+    const info=el("div","ev");
+    if(dates.size>1)info.append(el("span","sub",e.at.slice(0,10)));
+    info.append(el("strong","",t(e.kind)),el("span","source",t(e.source)+"  /  "+e.event_id));
+    li.append(time,el("span","point"),info);
+    events.append(li);
+  }
+  panel.append(title,events);
+  const box=el("div","guide");
+  box.append(el("span","point"),el("span","",t("references")));
+  panel.append(box);
+  return panel;
+}
+function decisionPanel(x){
+  const panel=el("section","decisionSide");
+  const title=el("div","linehead");
+  title.append(el("h3","",t("basis")),el("span","sub",x.policy));
+  panel.append(title,el("p","body",reason(x)[1]));
+  const next=el("div","next");
+  next.append(el("strong","",t("next")+"  /  "+t(x.owner)),el("p","",reason(x)[2]));
+  panel.append(next);
+  if(x.draft)panel.append(el("h3","",t("response")),el("blockquote","",x.draft[lang==="pl"?1:0]));
+  const actions=el("div","buttons");
+  if (x.current) actions.append(el("span","recorded","✓ "+t(x.current.action)));
+  else if(x.decision!=="closed"){
+    const review=x.decision==="review";
+    const b=button(t(review?"check":"escalate"),"primary",()=>change(x,"review",{action:review?"reviewed":"escalated"}));
+    b.disabled=working||uncertain;
+    actions.append(b);
+  }
+  if (x.next){
+    const b=button("+  "+t(x.next),"nextScan",()=>change(x,"advance",{}));
+    b.title=t("advance");
+    b.disabled=working||uncertain;actions.append(b);
+  }
+  if(actions.childNodes.length){
+    panel.append(actions,el("p","sub local",t("local")));
+  }
+  const lab=el("details","lab");
+  lab.open=showTest;
+  lab.append(el("summary","",t("sample")));
+  lab.addEventListener("toggle",()=>{if(lab.isConnected)showTest=lab.open;});
+  const bar=el("div","testbar"), dd=el("select","");
+  dd.setAttribute("aria-label",t("ask"));
+  for (const [k,v] of [["collected","collectionClaim"],["in_transit","transitClaim"],["delivered","deliveryClaim"]]){
+    const op=el("option","",t(v));op.value=k;dd.append(op);
+  }
+  dd.value=claim||x.allowed[0]||"collected";
+  dd.addEventListener("change",()=>{claim=dd.value;tested="";message.textContent="";});
+  const message=el("p","verdict",tested?t(tested):"");
+  message.setAttribute("role","status");
+  const b=button(t("try"),"quiet",async()=>{
+    b.disabled=true;
+    const request=dd.value;
+    try{
+      const data=await transport.api("/api/check",{...context(x),template:request,evidence:x.evidence});
+      if(!b.isConnected||request!==dd.value)return;
+      tested=data.verdict==="review"?"supports":"reject";
+      message.textContent=t(tested);
+    }catch(error){if(b.isConnected)await reload(error.message==="409"?"collision":"failure");}
+    finally{b.disabled=uncertain;}
+  });
+  b.disabled=working||uncertain;
+  bar.append(dd,b);
+  lab.append(el("p","sub",t("ask")),bar,message);
+  panel.append(lab);
+  return panel;
+}
+async function reload(status=""){
+  if(working)return;
+  working=true;
+  render();
+  try{
+    const reply=await transport.api("/api/cases");
+    items=reply.cases;uncertain=false;resetTest();banner(status);
+  } catch {uncertain=true;banner(items.length?"failure":"fallback");}
+  finally{working=false;render();}
+}
+async function change(x,route,payload){
+  if(working||uncertain)return;
+  working=true;render();
+  try{
+    const row=await transport.api("/api/"+route,{...context(x),...payload});
+    items=items.map(old=>old.order_id===row.order_id?row:old);
+    if(selected===row.order_id){
+      if(filter!=="all" && filter!==row.decision)filter="all";
+      if(!details(row).toLowerCase().includes(search.toLowerCase()))search=byId("search").value="";
+    }
+    resetTest();
+    banner(route==="review"?"saved":"changed");
+  } catch(error){
+    if(error.message==="409"){working=false;await reload("collision");return;}
+    uncertain=true;banner("failure");
+  } finally {
+    working=false;
+    render();
+    if(selected===x.order_id)byId("workspace").focus({preventScroll:true});
+  }
+}
+function csv(){
+  const columns=["order_id","parcel","sku","qty","revision","policy","decision","reason","owner","evidence","latest_review"];
+  const rows=items.map(x=>columns.map(c=> c==="evidence"?x.evidence.join("|"):
+    c==="latest_review"?x.current?.action||"":x[c]).join(","));
+  const a=el("a","");
+  const uri=URL.createObjectURL(new Blob([[columns.join(","),...rows,""].join("\n")],{type:"text/csv;charset=utf-8"}));
+  a.href=uri;a.download="casebook.csv";a.click();
+  setTimeout(()=>URL.revokeObjectURL(uri),1000);
+}
+for (const key of ["en","pl"]) byId(key).addEventListener("click",()=>{lang=key;banner("");render();});
+byId("search").addEventListener("input",e=>{search=e.target.value.trim();resetTest();render();});
+byId("refresh").addEventListener("click",()=>{if(working)return;transport.reset();filter="all";search=byId("search").value="";reload("loaded");});
+byId("download").addEventListener("click",csv);
+reload();
+</script>
+</body>
+</html>

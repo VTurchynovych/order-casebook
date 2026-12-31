@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="465" viewBox="0 0 1160 465" role="img" aria-labelledby="heading desc">
+<title id="heading">A store flag and a carrier scan support different decisions</title>
+<desc id="desc">At 07:18 the store marks an order as shipped. The case stays on hold until a carrier collection scan at 08:23 allows a human review. Customer receipt is still unknown.</desc>
+<rect width="1160" height="465" rx="26" fill="#f3f4ef"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#142e38">
+  <g transform="translate(40 31)">
+    <path d="M4 13 24 3h13v30L17 43H4Z" fill="#ed6041"/>
+    <path d="M4 13h13v30L4 36Z" fill="#ffb28c"/>
+    <path d="M17 13 37 3M17 24l12-6" fill="none" stroke="#fff9ed" stroke-width="2.8"/>
+  </g>
+  <text x="94" y="61" font-size="24" font-weight="bold">Order Casebook</text>
+  <text x="1114" y="60" font-size="16" fill="#44636b" text-anchor="end" letter-spacing="2">BK-4101    /    PK-731    /    UTC</text>
+  <text x="43" y="129" font-size="43" font-family="Georgia, serif">Has the carrier collected the parcel?</text>
+  <rect x="42" y="164" width="502" height="232" rx="17" fill="#fff" stroke="#dce1df"/>
+  <rect x="616" y="164" width="502" height="232" rx="17" fill="#fff" stroke="#dce1df"/>
+  <path d="M556 280h46m-9-9 10 9-10 9" fill="none" stroke="#607880" stroke-width="2" stroke-linecap="round"/>
+  <g font-size="16" font-weight="bold">
+    <rect x="67" y="188" width="110" height="31" rx="15.5" fill="#fff0d9"/>
+    <text x="122" y="209" fill="#aa3b17" text-anchor="middle">ON HOLD</text>
+    <rect x="641" y="188" width="124" height="31" rx="15.5" fill="#e7f0fa"/>
+    <text x="703" y="209" fill="#195b92" text-anchor="middle">TO REVIEW</text>
+    <text x="516" y="209" text-anchor="end" fill="#546b73">REV 5</text>
+    <text x="1090" y="209" text-anchor="end" fill="#546b73">REV 6</text>
+  </g>
+  <g font-size="24" font-weight="bold">
+    <text x="68" y="260">07:18 · Store marks it shipped</text>
+    <text x="642" y="260">08:23 · Carrier scans the parcel</text>
+  </g>
+  <g fill="#344c56" font-size="19">
+    <text x="68" y="299">The only carrier event is a label.</text>
+    <text x="68" y="328">Ask the warehouse for a handover record.</text>
+    <text x="642" y="299">A reviewer can now confirm collection.</text>
+    <text x="642" y="328">There is still no delivery estimate.</text>
+  </g>
+  <g font-family="Consolas, monospace" fill="#00675c" font-size="16">
+    <text x="68" y="370">store/E-4101-03   +   carrier/E-4101-02</text>
+    <text x="642" y="370">carrier/DEMO-BK-4101-5</text>
+  </g>
+  <g fill="#546b73" font-size="16">
+    <text x="43" y="435">Fictional stationery shop   /   12 orders   /   34 review states</text>
+    <text x="1115" y="435" text-anchor="end">EN + PL   ·   Local decisions only</text>
+  </g>
+</g>
+</svg>

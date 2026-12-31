@@ -1,0 +1,15 @@
+.env
+.env.*
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db*
+.venv/
+.coverage
+.pytest_cache/
+.DS_Store
+.runtime/
+private/
+reports/
+dist/
+*.log

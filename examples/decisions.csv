@@ -1,0 +1,13 @@
+order,decision,reason,may_offer_draft
+BK-4101,hold,unconfirmed,no
+BK-4102,review,collection,yes
+BK-4103,hold,dispute,no
+BK-4104,review,transit,yes
+BK-4105,hold,label_only,no
+BK-4106,closed,resolved,no
+BK-4107,hold,exception,no
+BK-4108,review,delivery_scan,yes
+BK-4109,closed,void,no
+BK-4110,hold,void_with_activity,no
+BK-4111,hold,simultaneous,no
+BK-4112,hold,packing,no

@@ -1,0 +1,10 @@
+[
+  {
+    "order": "BK-4101",
+    "event_id": "SCAN-731",
+    "parcel": "PK-731",
+    "kind": "collected",
+    "source": "carrier",
+    "at": "2026-06-17T08:23:00Z"
+  }
+]
