@@ -6,6 +6,19 @@
 
 [Download the one-file demo](https://github.com/VTurchynovych/order-casebook/raw/refs/heads/main/demo.html) · [Get the source ZIP](https://github.com/VTurchynovych/order-casebook/archive/refs/heads/main.zip) · [Business requirements](docs/REQUIREMENTS.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
 
+## Two tabs, one pickup scan
+
+[Watch the 34-second walkthrough](docs/review.mp4) or [read the ten responses](examples/two_tabs.jsonl). The film visualizes results from the local HTTP API with a fictional order. The built-in browser demo replays a single tab, so use the server to try the two-operator case.
+
+| Step | What to check |
+|---|---|
+| Both tabs read BK-4101 | The store says shipped at revision 5. There is no physical scan yet. |
+| Tab B flags the case and adds a collection scan | Revision 6 retains the earlier flag in its history. A new review is needed. |
+| Tab A tries to save the old revision | HTTP 409. Refreshing shows a single saved flag and no current review. |
+| Tab A checks both proposed replies | The scan supports a collection draft. A delivery claim is rejected. Nothing is sent. |
+
+Reproduce the sequence with `python tools/replay_review.py`. It starts a temporary local server, prints one JSON record per request and removes its database on exit. [The regression test](tests/test_replay.py) compares that trace with the checked-in example. The comparison omits the changing timestamp of the operator’s note.
+
 ## Try a case in one minute
 
 Save `demo.html` and open it in a browser. If a browser shows the source, download the ZIP, extract it and open `demo.html`. The English and Polish viewer runs offline. All examples are fictional.

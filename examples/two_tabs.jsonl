@@ -1,0 +1,10 @@
+{"http": 200, "method": "GET", "path": "cases/BK-4101", "revision": 5, "saved_reviews": 0, "tab": "A"}
+{"http": 200, "method": "GET", "path": "cases/BK-4101", "revision": 5, "saved_reviews": 0, "tab": "B"}
+{"http": 200, "method": "POST", "path": "check", "revision_sent": 5, "tab": "A", "template": "collected", "verdict": "reject"}
+{"http": 200, "method": "POST", "path": "review", "revision": 5, "revision_sent": 5, "saved_reviews": 1, "tab": "B"}
+{"http": 200, "method": "POST", "path": "advance", "revision": 6, "revision_sent": 5, "saved_reviews": 1, "tab": "B"}
+{"http": 409, "method": "POST", "path": "review", "revision_sent": 5, "tab": "A"}
+{"http": 200, "method": "GET", "path": "cases/BK-4101", "revision": 6, "saved_reviews": 1, "tab": "A"}
+{"http": 200, "method": "POST", "path": "check", "revision_sent": 6, "tab": "A", "template": "delivered", "verdict": "reject"}
+{"http": 200, "method": "POST", "path": "check", "revision_sent": 6, "tab": "A", "template": "collected", "verdict": "review"}
+{"http": 200, "method": "GET", "path": "cases/BK-4101", "revision": 6, "saved_reviews": 1, "tab": "A"}
